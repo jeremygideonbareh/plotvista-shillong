@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>About — Plot Vista Shillong</title>
+  <meta name="description" content="About Plot Vista Shillong: helping buyers and sellers connect over residential plots, houses, and rentals across Shillong and New Shillong.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.PV_MOTION.initAll(() => {
+        window.PV_UI.injectChrome({ overHero: false, active: 'about' });
+        document.getElementById('pv-about-ctas').innerHTML =
+          window.PV_UI.button040HTML('Browse properties', 'properties.html', 'is--dark') +
+          window.PV_UI.button040HTML('Sell your property', window.PV_UI.sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition');
+      });
+    });
+  </script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Shillong, Meghalaya</span>
+        <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">About Plot Vista Shillong</h1>
+        <div class="line" style="margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="padding-global" style="padding-bottom:4rem;">
+      <div class="container-large intro-grid">
+        <div style="display:flex;flex-direction:column;gap:1.5rem;" data-reveal>
+          <h2 class="heading-section-80" style="font-size:clamp(2.25rem,4.5vw,4rem);">Looking to sell or buy a house, land, or property in Shillong?</h2>
+          <p class="text-body-18">Plot Vista Shillong shares video walkthroughs and verified property sheets across Shillong and New Shillong — from central urban wards such as Bivar Road, Golf Links, and Kench’s Trace to expanding growth corridors around Lyngkien, Mawkasiang, Lariti, Mawpat, Siejiong, Banuin, Umbir, and Mawkhanu.</p>
+          <p class="text-body-18">Every listing in this demo website mirrors the exact area, rate, Khasi notes, and Instagram Reel views read publicly on 8 Dec 2026 — without invented awards, inflated claims, or hidden contact numbers.</p>
+          <div id="pv-about-ctas" style="display:flex;flex-wrap:wrap;gap:0.75rem;"></div>
+        </div>
+        <div data-reveal>
+          <div class="intro-media">
+            <img src="assets/editorial/about-landscape-1440.webp" srcset="assets/editorial/about-landscape-768.webp 768w, assets/editorial/about-landscape-1440.webp 1440w" sizes="(max-width:991px) 100vw, 40vw" alt="Illustrative 2D artwork of Shillong hills" width="1440" height="900">
+          </div>
+          <p class="intro-media__caption">Illustrative 2D Khasi Hills artwork — all listed property photos are taken directly from Plot Vista Shillong’s reels and posts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

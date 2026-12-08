@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Buying &amp; Selling Services — Plot Vista Shillong</title>
+  <meta name="description" content="Buying residential plots, acreage, houses, commercial rentals, or listing your property for sale in Shillong and New Shillong.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.PV_MOTION.initAll(() => {
+        window.PV_UI.injectChrome({ overHero: false, active: 'solutions' });
+        document.getElementById('pv-sol-sell').innerHTML =
+          window.PV_UI.button040HTML('List your property on WhatsApp', window.PV_UI.sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition');
+        document.getElementById('pv-sol-browse').innerHTML =
+          window.PV_UI.button040HTML('Explore all properties', 'properties.html', 'is--dark');
+      });
+    });
+  </script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Services for Buyers &amp; Sellers</span>
+        <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.96" data-stagger-text>Buying &amp; selling</h1>
+        <div class="line" style="margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="padding-global" style="padding-bottom:4rem;">
+      <div class="container-large why-grid">
+        <article class="why-card" data-reveal>
+          <span class="eyebrow">01 · Plots &amp; Land</span>
+          <h2 class="heading-lead-48" style="font-size:2.2rem;">Residential &amp; Commercial Plots</h2>
+          <p class="text-body-18">From 2,600 sq ft residential blocks in Laitkor and 3,000–5,000 sq ft plots near Lariti &amp; New Secretariat to 2–7 acre institutional tracts along Mawkhanu Road.</p>
+        </article>
+        <article class="why-card" data-reveal>
+          <span class="eyebrow">02 · Subdivisions</span>
+          <h2 class="heading-lead-48" style="font-size:2.2rem;">“Ai Plot” Flexible Sizing</h2>
+          <p class="text-body-18">Where owners offer smaller carved blocks (such as 2,200+ sq ft in Siejiong or 5,000+ sq ft in Lyngkien), preview size × rate totals right on the listing.</p>
+        </article>
+        <article class="why-card" data-reveal>
+          <span class="eyebrow">03 · Homes &amp; Rentals</span>
+          <h2 class="heading-lead-48" style="font-size:2.2rem;">Houses &amp; Shop Spaces</h2>
+          <p class="text-body-18">Ready residences including a 4,000 sq ft house in Mawkasiang and a 3-storey guesthouse in Golf Links, plus main-road shop rentals in Kench’s Trace.</p>
+        </article>
+        <article class="why-card" data-reveal>
+          <span class="eyebrow">04 · List With Us</span>
+          <h2 class="heading-lead-48" style="font-size:2.2rem;">Sell Your Property</h2>
+          <p class="text-body-18">Share your plot location, area, expected rate, and road access directly with Plot Vista Shillong to reach local buyers via site reels.</p>
+          <div id="pv-sol-sell" style="margin-top:0.5rem;"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="process-preview-section padding-global" id="land-law">
+      <div class="container-large" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:3rem;align-items:center;">
+        <div data-reveal>
+          <span class="eyebrow">Important Local Advisory</span>
+          <h2 class="heading-section-80" style="font-size:clamp(2.25rem,4vw,3.5rem);margin:0.5rem 0 1rem;">Meghalaya Land Transfer Eligibility</h2>
+          <p class="text-body-18">Meghalaya has specific statutory rules (including the Meghalaya Transfer of Land (Regulation) Act) governing who may buy or transfer land within scheduled areas of the state. Before paying any booking amount or advance, always verify buyer eligibility and original land documents directly with the owner and agent.</p>
+          <div id="pv-sol-browse" style="margin-top:1.5rem;"></div>
+        </div>
+        <div style="background:var(--sand-100);padding:2rem;" data-reveal>
+          <h3 style="margin:0 0 1rem;font-family:var(--font-serif);font-size:1.75rem;">Khasi Terms Used on Plot Vista Reels</h3>
+          <dl style="display:grid;grid-template-columns:auto 1fr;gap:0.5rem 1.25rem;margin:0;font-size:0.9375rem;">
+            <dt><strong>Ka jaka ban die</strong></dt><dd style="margin:0;">Land for sale (<em>jaka</em> = land/plot)</dd>
+            <dt><strong>Dor / shi sqft</strong></dt><dd style="margin:0;">Price / per square foot</dd>
+            <dt><strong>Kyrkieh</strong></dt><dd style="margin:0;">Urgent sale</dd>
+            <dt><strong>Dang duna / Dang long ban ia kren</strong></dt><dd style="margin:0;">Price can come down / open for discussion</dd>
+            <dt><strong>Ban ai plot</strong></dt><dd style="margin:0;">Available in smaller subdivided plots</dd>
+            <dt><strong>Hajan / Kumba</strong></dt><dd style="margin:0;">Near / approximately (not a place name)</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>All Properties — Plot Vista Shillong</title>
+  <meta name="description" content="Search and filter plots, houses, and commercial rentals across Shillong & New Shillong. Compare saved properties and view Instagram reel popularity.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/gsap/Flip.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/properties.js" defer></script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Shillong &amp; New Shillong Directory</span>
+        <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">Discover our properties.</h1>
+        <div class="line" style="margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="padding-global" style="padding-bottom:4rem;">
+      <div class="container-large">
+        <div class="filter-toolbar" role="search" aria-label="Property search and filters">
+          <div class="filter-top-row">
+            <div class="pv-field search-wrap">
+              <label for="pv-search-input">Search by location or landmark</label>
+              <input id="pv-search-input" type="search" class="pv-input" placeholder="New Secretariat, Lariti, Mawkasiang, Nazareth Hospital, stadium…" autocomplete="off">
+              <div class="search-suggestions" id="pv-search-suggestions" role="listbox" aria-label="Location suggestions"></div>
+            </div>
+            <div class="pv-field">
+              <label for="pv-filter-locality">Locality</label>
+              <select id="pv-filter-locality" class="pv-select"></select>
+            </div>
+            <div class="pv-field">
+              <label for="pv-filter-budget">Max budget</label>
+              <select id="pv-filter-budget" class="pv-select">
+                <option value="0">Any budget</option>
+                <option value="40">Up to ₹40 lakh</option>
+                <option value="60">Up to ₹60 lakh</option>
+                <option value="150">Up to ₹1.5 Cr</option>
+                <option value="350">Up to ₹3.5 Cr</option>
+              </select>
+            </div>
+            <div class="pv-field">
+              <label for="pv-sort-select">Sort by</label>
+              <select id="pv-sort-select" class="pv-select">
+                <option value="most_watched">Most watched (IG reels)</option>
+                <option value="newest">Newest first</option>
+                <option value="lowest_price">Lowest total price</option>
+                <option value="lowest_rate">Lowest rate / sq ft</option>
+                <option value="largest">Largest area</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-chips-row">
+            <div class="chip-group" role="group" aria-label="Property type">
+              <button type="button" class="filter-chip" data-filter-type="all" aria-pressed="true">All types</button>
+              <button type="button" class="filter-chip" data-filter-type="plot" aria-pressed="false">Plots</button>
+              <button type="button" class="filter-chip" data-filter-type="house" aria-pressed="false">Houses</button>
+              <button type="button" class="filter-chip" data-filter-type="shop" aria-pressed="false">Shop for rent</button>
+            </div>
+
+            <div class="chip-group" role="group" aria-label="Listing tags">
+              <button type="button" class="filter-chip" data-filter-flag="soldInPlots" aria-pressed="false">Sold in plots</button>
+              <button type="button" class="filter-chip" data-filter-flag="negotiable" aria-pressed="false">Negotiable</button>
+              <button type="button" class="filter-chip" data-filter-flag="urgent" aria-pressed="false">Urgent (Kyrkieh)</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <label for="pv-filter-size" class="sr-only">Minimum area</label>
+              <select id="pv-filter-size" class="pv-select" style="width:auto;padding:0.45rem 0.75rem;">
+                <option value="0">Any size</option>
+                <option value="3000">3,000+ sq ft</option>
+                <option value="5000">5,000+ sq ft</option>
+                <option value="10000">10,000+ sq ft</option>
+                <option value="20000">20,000+ sq ft</option>
+              </select>
+              <div class="chip-group" role="group" aria-label="View mode">
+                <button type="button" class="filter-chip" data-view-mode="grid" aria-pressed="true">Grid</button>
+                <button type="button" class="filter-chip" data-view-mode="ranking" aria-pressed="false">Most watched bars</button>
+              </div>
+              <button type="button" class="pv-chip-btn" id="pv-reset-filters">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+          <p id="pv-results-count" style="margin:0;font-weight:500;">Loading listings…</p>
+          <p style="margin:0;font-size:0.84375rem;color:var(--ink-muted);">Instagram view counts read on 8 Dec 2026</p>
+        </div>
+
+        <div class="properties-list-grid" id="pv-results-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

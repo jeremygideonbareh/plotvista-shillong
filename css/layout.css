@@ -1,0 +1,540 @@
+/* Navigation, Fullscreen Menu Overlay, Loader, Curtain Transition, Footer & Demo Notice */
+
+/* ─── Page Loader ─── */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background-color: var(--green-950);
+  color: var(--sand-50);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pad-global);
+  pointer-events: all;
+}
+
+.page-loader.is-hidden {
+  display: none;
+  pointer-events: none;
+}
+
+.page-loader__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 28rem;
+  width: 100%;
+}
+
+.page-loader__mark {
+  width: 72px;
+  height: 72px;
+}
+
+.page-loader__mark .parcel-path {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+}
+
+.page-loader__wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-align: center;
+}
+
+.page-loader__sub {
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sand-300);
+}
+
+.page-loader__track {
+  width: 180px;
+  height: 2px;
+  background: rgba(241, 241, 241, 0.18);
+  overflow: hidden;
+}
+
+.page-loader__bar {
+  height: 100%;
+  width: 0%;
+  background: var(--yellow);
+  animation: pvLoaderCreep 0.9s var(--ease-nav) forwards;
+}
+
+@keyframes pvLoaderCreep {
+  from { width: 0%; }
+  to { width: 32%; }
+}
+
+/* ─── Page Transition Curtain ─── */
+.p-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background-color: var(--green-950);
+  transform: translateY(-105%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sand-50);
+  font-family: var(--font-serif);
+  font-size: 2rem;
+}
+
+/* ─── Fixed Top Navigation (1:1 Mejuma top & scrolled pill island) ─── */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 999;
+  width: 100%;
+  padding: 2.25rem var(--pad-global);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  transition: padding 0.45s var(--ease-nav);
+}
+
+.nav > * {
+  pointer-events: auto;
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--green-950);
+  transition: opacity 0.35s var(--ease-nav), color var(--dur-color) var(--ease-nav), transform 0.35s var(--ease-nav);
+}
+
+.nav.is-over-hero:not(.is-scrolled):not(.is-menu-open) .nav__brand {
+  color: var(--sand-50);
+}
+
+.nav__brand-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.nav__brand-sub {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  opacity: 0.85;
+}
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Scrolled centered floating island matching Mejuma's .nav-bg */
+.nav__island {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  transition: background-color var(--dur-color) var(--ease-nav), padding 0.45s var(--ease-nav), transform 0.45s var(--ease-nav), box-shadow 0.45s var(--ease-nav);
+}
+
+.nav.is-scrolled:not(.is-menu-open) {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.nav.is-scrolled:not(.is-menu-open) .nav__brand {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+
+.nav.is-scrolled:not(.is-menu-open) .nav__island {
+  background-color: var(--sand-100);
+  padding: 0.4rem 0.45rem 0.4rem 0.9rem;
+  box-shadow: 0 8px 28px rgba(56, 53, 44, 0.08);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nav__quick-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav__mini-link {
+  font-size: 0.875rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  color: var(--green-950);
+  white-space: nowrap;
+  transition: background-color var(--dur-color) var(--ease-nav), color var(--dur-color) var(--ease-nav);
+}
+
+.nav.is-over-hero:not(.is-scrolled):not(.is-menu-open) .nav__mini-link {
+  color: var(--sand-50);
+}
+
+.nav__shortlist-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(241, 241, 241, 0.9);
+  color: var(--green-950);
+  border: 1px solid rgba(56, 53, 44, 0.16);
+  transition: background-color var(--dur-color) var(--ease-nav), color var(--dur-color) var(--ease-nav);
+}
+
+.nav__shortlist-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--green-950);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 991px) {
+  .nav {
+    padding: 1.5rem var(--pad-global);
+  }
+  .nav__quick-links {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .nav {
+    padding: 1rem var(--pad-global);
+  }
+  .nav.is-scrolled:not(.is-menu-open) .nav__island {
+    left: auto;
+    right: var(--pad-global);
+    transform: none;
+    position: fixed;
+    top: 0.75rem;
+  }
+}
+
+/* ─── Full-screen Menu Overlay (.nav-base — #c5beb4 Mejuma exact) ─── */
+.nav-base {
+  position: fixed;
+  inset: 0;
+  z-index: 990;
+  background-color: var(--sand-300);
+  color: var(--green-950);
+  padding: 7rem var(--pad-global) 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-3%);
+  transition: opacity 0.45s var(--ease-nav), transform 0.5s var(--ease-nav);
+}
+
+.nav-base.is-open {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+.nav-base__grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 3rem;
+  align-items: end;
+  width: 100%;
+  margin-top: auto;
+}
+
+.nav-links__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.nav-link {
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
+  line-height: 1.02;
+  color: var(--green-950);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1rem;
+  transition: opacity 0.3s var(--ease-nav), transform 0.35s var(--ease-nav);
+}
+
+.nav-link__num {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-links__wrapper:has(.nav-link:hover) .nav-link:not(:hover) {
+    opacity: 0.42;
+  }
+  .nav-link:hover {
+    transform: translateX(8px);
+  }
+}
+
+.nav-base__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.nav-base__label {
+  font-size: 0.875rem;
+  color: rgba(56, 53, 44, 0.7);
+  margin-bottom: 0.25rem;
+}
+
+.nav-base__value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  line-height: 1.15;
+}
+
+.nav-base__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 2rem;
+  margin-top: 2rem;
+  border-top: 1px solid rgba(56, 53, 44, 0.2);
+  font-size: 0.875rem;
+}
+
+@media screen and (max-width: 991px) {
+  .nav-base__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* ─── Footer (.footer-col 4fr 2fr 3fr 3fr) ─── */
+.site-footer {
+  padding-top: 5rem;
+  padding-bottom: 1.5rem;
+  background-color: var(--bg-page);
+  color: var(--green-950);
+}
+
+.footer-col {
+  display: grid;
+  grid-template-columns: 4fr 2fr 3fr 3fr;
+  gap: 2rem;
+  padding-top: 3rem;
+}
+
+.footer-story-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 24rem;
+  aspect-ratio: 16 / 10;
+  background-color: var(--sand-100);
+}
+
+.footer-story-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.footer-story-card__cta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.footer-heading {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.footer-link {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--green-950);
+  transition: opacity 0.25s ease;
+}
+
+.footer-link.is-huge {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.05;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover {
+    opacity: 0.6;
+  }
+}
+
+.footer-wordmark-wrap {
+  padding-top: 3.5rem;
+  padding-bottom: 1rem;
+  overflow: hidden;
+}
+
+.footer-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: var(--green-950);
+  letter-spacing: -0.02em;
+}
+
+.footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.9375rem;
+}
+
+.footer-end__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer-motion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--green-950);
+  font-size: 0.8125rem;
+  background-color: transparent;
+  color: var(--green-950);
+  transition: background-color var(--dur-color) var(--ease-nav), color var(--dur-color) var(--ease-nav);
+}
+
+.footer-legal-notes {
+  padding-top: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgba(56, 53, 44, 0.78);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+@media screen and (max-width: 991px) {
+  .footer-col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .footer-col {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .footer-link {
+    font-size: 1.125rem;
+  }
+}
+
+/* ─── Bottom-right Notice Banner (matches Mejuma's #38352c cookie card) ─── */
+.pv-notice-banner {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 950;
+  width: min(22.5rem, calc(100vw - 2rem));
+  background-color: var(--green-950);
+  color: var(--sand-100);
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pv-notice-banner.is-hidden {
+  display: none;
+}
+
+.pv-notice-banner__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--sand-50);
+}
+
+.pv-notice-banner__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pv-notice-btn {
+  flex: 1;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: center;
+  background: var(--sand-100);
+  color: var(--green-950);
+  transition: background-color var(--dur-color) var(--ease-nav), color var(--dur-color) var(--ease-nav);
+}
+
+.pv-notice-btn--ghost {
+  background: rgba(241, 241, 241, 0.14);
+  color: var(--sand-50);
+}

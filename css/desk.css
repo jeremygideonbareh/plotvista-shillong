@@ -1,0 +1,136 @@
+/* Owner's Desk (/desk.html) — Built strictly within Mejuma's palette & editorial typography */
+
+.desk-banner {
+  background-color: var(--green-950);
+  color: var(--sand-50);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.desk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 1rem;
+}
+
+.desk-tab {
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 53, 44, 0.3);
+  font-size: 0.9375rem;
+  transition: background-color var(--dur-color) var(--ease-nav), color var(--dur-color) var(--ease-nav);
+}
+
+.desk-tab[aria-selected="true"] {
+  background-color: var(--green-950);
+  color: var(--sand-50);
+  border-color: var(--green-950);
+}
+
+.desk-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.desk-kpi {
+  background-color: var(--sand-100);
+  padding: 1.25rem;
+}
+
+.desk-kpi__val {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.desk-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(230px, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.desk-col {
+  background-color: var(--sand-100);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 360px;
+}
+
+.desk-col__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(56, 53, 44, 0.16);
+}
+
+.desk-card {
+  background-color: var(--sand-50);
+  padding: 0.9rem;
+  border: 1px solid rgba(56, 53, 44, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.84375rem;
+}
+
+.desk-table-wrap {
+  overflow-x: auto;
+  background-color: var(--sand-100);
+}
+
+.desk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.desk-table th,
+.desk-table td {
+  padding: 0.8rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(56, 53, 44, 0.14);
+  vertical-align: middle;
+}
+
+.desk-table th {
+  font-weight: 600;
+  background-color: var(--sand-300);
+}
+
+.desk-inline-input {
+  padding: 0.45rem 0.6rem;
+  background: var(--sand-50);
+  border: 1px solid rgba(56, 53, 44, 0.25);
+  font-size: 1rem;
+  width: 100%;
+  min-width: 90px;
+}
+
+@media screen and (max-width: 991px) {
+  .desk-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .desk-kpis {
+    grid-template-columns: 1fr;
+  }
+}

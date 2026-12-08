@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Contact &amp; Book a Site Visit — Plot Vista Shillong</title>
+  <meta name="description" content="Call or WhatsApp Plot Vista Shillong on 6009507116, book a site visit (Monday–Saturday), or list your Shillong property for sale or rent.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/contact.js" defer></script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <div class="intro-media" style="aspect-ratio:21/7;margin-bottom:2rem;">
+          <img src="assets/editorial/hero-khasi-hills-1440.webp" alt="Illustrative 2D Khasi Hills pine ridge panorama" width="1440" height="900">
+        </div>
+        <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.97">Get in touch</h1>
+      </div>
+    </section>
+
+    <section class="padding-global" id="book-visit">
+      <div class="container-large contact-grid">
+        <div style="display:flex;flex-direction:column;gap:1.5rem;" data-reveal>
+          <h2 class="heading-section-80" style="font-size:clamp(2.25rem,4.5vw,4rem);">Your Shillong land &amp; property contact.</h2>
+          <p class="text-body-18">Looking to sell or buy a house, land, or plot in Shillong? Reach Plot Vista Shillong directly on phone or WhatsApp, or prepare a site-visit request on the right.</p>
+          <div style="background:var(--sand-100);padding:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+            <div><span class="eyebrow">Call / WhatsApp</span><div class="heading-lead-48" style="font-size:2rem;"><a href="tel:+916009507116" data-no-transition>+91 60095 07116</a></div></div>
+            <div><span class="eyebrow">Instagram</span><div><a href="https://www.instagram.com/plotvista_shillong/" target="_blank" rel="noopener noreferrer" data-no-transition>@plotvista_shillong</a></div></div>
+            <div id="pv-contact-sell-btn" style="margin-top:0.5rem;"></div>
+          </div>
+          <div style="background:var(--sand-300);padding:1.25rem;font-size:0.875rem;">
+            <strong>Demo &amp; Land Law Notice:</strong> This booking form is an interactive demo — submitting stores your enquiry in this browser’s <code>localStorage</code> (visible on <a href="desk.html" style="text-decoration:underline;">Owner’s Desk</a>) and prepares a complete WhatsApp message to <strong>6009507116</strong>. Your visit slot is a request until confirmed by the agent. Meghalaya restricts who can buy land; check eligibility before paying any advance.
+          </div>
+        </div>
+
+        <form id="pv-visit-form" novalidate style="background:var(--sand-100);padding:2rem;display:flex;flex-direction:column;gap:1.25rem;" data-reveal>
+          <div>
+            <h2 class="heading-lead-48" style="font-size:2rem;margin-bottom:0.35rem;">Book a Site Visit</h2>
+            <p style="margin:0;font-size:0.875rem;color:var(--ink-muted);">Available across the next 3 weeks (Monday–Saturday; Sundays closed). This is a request that the agent will confirm.</p>
+          </div>
+
+          <div class="pv-field">
+            <label>1. Pick one or more properties</label>
+            <div class="visit-prop-list" id="pv-visit-props"></div>
+            <div class="pv-error-msg" id="pv-visit-props-error" role="alert"></div>
+          </div>
+
+          <div class="pv-field">
+            <label for="pv-visit-date-input">2. Pick a visit day (next 21 days, no Sundays)</label>
+            <div class="visit-date-grid" id="pv-visit-dates"></div>
+            <input id="pv-visit-date-input" type="date" class="pv-input" style="margin-top:0.4rem;" aria-label="Selected visit date">
+            <div class="pv-error-msg" id="pv-visit-date-error" role="alert"></div>
+          </div>
+
+          <div class="visit-row-2">
+            <div class="pv-field">
+              <label for="pv-visit-slot">3. Preferred time slot</label>
+              <select id="pv-visit-slot" class="pv-select"></select>
+            </div>
+            <div class="pv-field">
+              <label for="pv-visit-phone">4. 10-digit Indian mobile</label>
+              <input id="pv-visit-phone" type="tel" inputmode="numeric" maxlength="13" class="pv-input" placeholder="e.g. 9863012345" required>
+              <div class="pv-error-msg" id="pv-visit-phone-error" role="alert"></div>
+            </div>
+          </div>
+
+          <div class="pv-field">
+            <label for="pv-visit-name">5. Your full name</label>
+            <input id="pv-visit-name" type="text" class="pv-input" placeholder="Enter your name" required>
+            <div class="pv-error-msg" id="pv-visit-name-error" role="alert"></div>
+          </div>
+
+          <div class="pv-field">
+            <label for="pv-visit-notes">Optional notes (meeting landmark, sub-plot size, etc.)</label>
+            <textarea id="pv-visit-notes" rows="2" class="pv-textarea" placeholder="Any questions for the owner or agent?"></textarea>
+          </div>
+
+          <button type="submit" class="button-040 is--dark" style="align-self:flex-start;">
+            <span class="button-040__text-wrap"><span class="button-040__text-inner">Request visit via WhatsApp</span></span>
+            <span class="button-040__icon-wrap"><svg class="button-040__icon" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+
+          <div id="pv-visit-result" style="display:none;"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

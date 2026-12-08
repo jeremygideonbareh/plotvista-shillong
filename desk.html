@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Owner’s Desk (Demo) — Plot Vista Shillong</title>
+  <meta name="description" content="Demo owner dashboard for Plot Vista Shillong: manage enquiries, scheduled visits, property prices/statuses, and export CSV.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/desk.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/desk.js" defer></script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Brokerage Workspace Demo</span>
+        <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">Owner’s Desk</h1>
+      </div>
+    </section>
+
+    <section class="padding-global" style="padding-bottom:5rem;">
+      <div class="container-large">
+        <div class="desk-banner" role="region" aria-label="Demo storage notice">
+          <div>
+            <strong>Demo Mode — No Login Required</strong>
+            <div style="font-size:0.875rem;color:var(--sand-300);margin-top:0.2rem;">All changes save to <code>localStorage</code> in this browser only and update the public Home and Properties pages immediately here.</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <a class="pv-chip-btn" style="color:var(--sand-50);border-color:rgba(241,241,241,0.35);" href="properties.html">View public Properties ↗</a>
+            <button type="button" class="pv-chip-btn" style="color:var(--green-950);background:var(--yellow);border-color:var(--yellow);" id="pv-desk-reset">Reset demo data</button>
+          </div>
+        </div>
+
+        <div class="desk-kpis" id="pv-desk-kpis"></div>
+
+        <div class="desk-tabs" role="tablist" aria-label="Owner's Desk sections">
+          <button type="button" role="tab" class="desk-tab" data-desk-tab="board" aria-selected="true">Enquiries Board</button>
+          <button type="button" role="tab" class="desk-tab" data-desk-tab="visits" aria-selected="false">Visits Schedule</button>
+          <button type="button" role="tab" class="desk-tab" data-desk-tab="properties" aria-selected="false">Properties &amp; Add Listing</button>
+        </div>
+
+        <div id="pv-desk-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

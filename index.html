@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#38352c">
+  <title>Plot Vista Shillong — Plots, Land &amp; Property in Shillong, Meghalaya</title>
+  <meta name="description" content="Explore residential plots, acreage, houses, and commercial spaces across Shillong and New Shillong with Plot Vista Shillong. Call or WhatsApp 6009507116.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="vendor/swiper/swiper-bundle.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/gsap/Flip.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="vendor/swiper/swiper-bundle.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/home.js" defer></script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <!-- Section 0: Hero (Mejuma 990px full-bleed cadence) -->
+    <section class="hero-section padding-global">
+      <div class="hero-section__bg" data-parallax-y="55">
+        <img src="assets/editorial/hero-khasi-hills-1440.webp" srcset="assets/editorial/hero-khasi-hills-768.webp 768w, assets/editorial/hero-khasi-hills-1440.webp 1440w" sizes="100vw" alt="Illustrative 2D artwork of misty Khasi Hills pine ridges near Shillong" width="1440" height="900" fetchpriority="high">
+      </div>
+      <div class="hero-section__scrim" aria-hidden="true"></div>
+      <div class="hero-section__content container-large">
+        <div class="hero-section__wordmark">
+          <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.97" data-stagger-text>plot vista</h1>
+        </div>
+        <div class="hero-section__bottom">
+          <div>
+            <p class="text-hero-intro" style="max-width:34rem;" data-stagger-text>
+              Looking to sell or buy a house, land, or plot in Shillong and New Shillong? Plot Vista Shillong connects you directly with verified site reels and guided viewings.
+            </p>
+            <div class="hero-stats-strip">
+              <div>
+                <div class="hero-stat__num" id="pv-stat-listings" data-count-to="34">34</div>
+                <div class="hero-stat__label">Posted listings (read 8 Dec 2026)</div>
+              </div>
+              <div>
+                <div class="hero-stat__num" id="pv-stat-views" data-count-to="65672">65,672</div>
+                <div class="hero-stat__label">Reel views (read 8 Dec 2026)</div>
+              </div>
+              <div>
+                <div class="hero-stat__num" id="pv-stat-followers" data-count-to="1052">1,052</div>
+                <div class="hero-stat__label">Instagram followers (8 Dec 2026)</div>
+              </div>
+            </div>
+          </div>
+          <div id="pv-hero-cta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Editorial Intro (Mejuma 737px 2-col split) -->
+    <section class="intro-section padding-global">
+      <div class="container-large intro-grid">
+        <div style="display:flex;flex-direction:column;gap:2rem;">
+          <h2 class="heading-lead-48" data-reveal>
+            We help buyers and landowners across Shillong navigate plots, houses, rentals, and on-site viewings with straightforward local coordination.
+          </h2>
+          <p class="text-body-18 text-style-indent" style="max-width:38rem;" data-reveal>
+            From residential plots near Lariti, Mawkasiang, and the New Secretariat in Lyngkien to acreage along the Mawkhanu stadium corridor, every listing here comes straight from Plot Vista Shillong’s posted reels and updates.
+          </p>
+          <div id="pv-intro-cta" style="display:flex;flex-wrap:wrap;gap:0.75rem;" data-reveal></div>
+        </div>
+        <div data-reveal>
+          <div class="intro-media">
+            <img src="assets/editorial/editorial-shillong-ridge-1440.webp" srcset="assets/editorial/editorial-shillong-ridge-768.webp 768w, assets/editorial/editorial-shillong-ridge-1440.webp 1440w" sizes="(max-width: 991px) 100vw, 40vw" alt="Illustrative 2D artwork of sunlit Shillong pine hills" width="1440" height="900" data-parallax-y="-28">
+          </div>
+          <p class="intro-media__caption">Illustrative 2D artwork of the Khasi Hills — real property stills appear on each listing below.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Selected Properties Marquee (Mejuma 304px) -->
+    <section class="marquee-section" data-marquee aria-label="Selected properties marquee">
+      <div class="marquee-track">
+        <div class="marquee-item">Selected properties ·</div>
+        <div class="marquee-item">Selected properties ·</div>
+        <div class="marquee-item">Selected properties ·</div>
+        <div class="marquee-item">Selected properties ·</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Selected 4 Properties + Prominent All Properties CTA + Yellow Banner -->
+    <section class="selected-section padding-global">
+      <div class="container-large">
+        <div class="selected-grid" id="pv-selected-grid"></div>
+        <div class="selected-actions" data-reveal>
+          <p style="margin:0;color:var(--ink-muted);">All Instagram reel view counts above were read publicly on 8 Dec 2026.</p>
+          <div id="pv-selected-cta"></div>
+        </div>
+
+        <div class="yellow-banner" data-reveal>
+          <div>
+            <h2 class="heading-lead-48" style="font-size:clamp(1.75rem,3vw,2.75rem);">Have land, a house, or a shop to sell or rent?</h2>
+            <p style="margin:0.4rem 0 0;font-size:1rem;">Message Plot Vista Shillong directly on WhatsApp (6009507116) to list your property.</p>
+          </div>
+          <div id="pv-sell-banner-cta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: --sand-300 Process Preview Follower (Mejuma 1463px) -->
+    <section class="process-preview-section padding-global">
+      <div class="container-large">
+        <div class="process-preview__head">
+          <h2 class="heading-display-120" data-reveal>Leave the legwork to us.</h2>
+          <div style="display:flex;flex-direction:column;gap:1.25rem;" data-reveal>
+            <p class="text-body-18">Buying or selling in Shillong involves site visits, road checks, Khasi-English rate clarity, and Meghalaya land eligibility checks before any advance changes hands.</p>
+            <div id="pv-process-cta"></div>
+          </div>
+        </div>
+
+        <div data-follower-collection>
+          <a href="properties.html" class="preview-item" data-follower-item data-follower-img="assets/listings/lariti-4150-urgent-480.webp" data-follower-label="Compare reels &amp; plots">
+            <span class="eyebrow">01</span>
+            <h3 class="heading-section-80" style="font-size:clamp(2rem,4vw,3.5rem);">Shortlist</h3>
+            <p class="text-body-18">Filter every Shillong plot, house, and rental by locality, budget, size, and urgency.</p>
+            <span class="pv-chip-btn">Filter →</span>
+          </a>
+          <a href="property.html?id=mawkasiang-10000" class="preview-item" data-follower-item data-follower-img="assets/listings/mawkasiang-10000-480.webp" data-follower-label="Slide sq ft × rate">
+            <span class="eyebrow">02</span>
+            <h3 class="heading-section-80" style="font-size:clamp(2rem,4vw,3.5rem);">Subdivide</h3>
+            <p class="text-body-18">Calculate custom plot sizes on “ai plot” listings sold in smaller residential blocks.</p>
+            <span class="pv-chip-btn">Calculator →</span>
+          </a>
+          <a href="contact.html#book-visit" class="preview-item" data-follower-item data-follower-img="assets/listings/lyngkien-5000-480.webp" data-follower-label="Mon–Sat site visits">
+            <span class="eyebrow">03</span>
+            <h3 class="heading-section-80" style="font-size:clamp(2rem,4vw,3.5rem);">Visit</h3>
+            <p class="text-body-18">Pick your preferred day (Monday–Saturday) and time slot to inspect sites in person.</p>
+            <span class="pv-chip-btn">Schedule →</span>
+          </a>
+          <a href="solutions.html#land-law" class="preview-item" data-follower-item data-follower-img="assets/listings/mawpat-nazareth-3200-480.webp" data-follower-label="Check eligibility">
+            <span class="eyebrow">04</span>
+            <h3 class="heading-section-80" style="font-size:clamp(2rem,4vw,3.5rem);">Eligibility</h3>
+            <p class="text-body-18">Confirm Meghalaya land-transfer eligibility and owner documents prior to any token advance.</p>
+            <span class="pv-chip-btn">Read guide →</span>
+          </a>
+          <a href="https://wa.me/916009507116" target="_blank" rel="noopener noreferrer" data-no-transition class="preview-item" data-follower-item data-follower-img="assets/listings/siejiong-5000-480.webp" data-follower-label="WhatsApp 6009507116">
+            <span class="eyebrow">05</span>
+            <h3 class="heading-section-80" style="font-size:clamp(2rem,4vw,3.5rem);">Negotiate</h3>
+            <p class="text-body-18">Connect directly by phone or WhatsApp on 6009507116 for owner discussions (“dang long ban ia kren”).</p>
+            <span class="pv-chip-btn">WhatsApp ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="preview-follower" id="pv-preview-follower" aria-hidden="true">
+        <div class="preview-follower__inner">
+          <div class="preview-follower__visual-stack"></div>
+          <div class="preview-follower__label">Explore</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Contrast Statement + Swiper Corridor Carousel (Mejuma 1361px) -->
+    <section class="contrast-section padding-global">
+      <div class="container-large">
+        <div class="contrast-section__top">
+          <h2 class="heading-display-120" data-reveal>Finding land in Shillong is personal. Guessing details from screenshots rarely is.</h2>
+          <div class="contrast-section__sub" data-reveal>
+            <p class="text-body-18">Explore Shillong and New Shillong by corridor — compare road access, nearby institutions like New Secretariat, MIT University, Lariti, and New Nazareth Hospital, and see every reel’s actual numbers.</p>
+            <div id="pv-about-cta"></div>
+          </div>
+        </div>
+
+        <div class="swiper corridor-swiper" data-cursor-label="Drag">
+          <div class="swiper-wrapper" id="pv-corridor-slides"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Full-Bleed Why Choose Plot Vista (Mejuma 859px) -->
+    <section class="why-section">
+      <div class="why-section__bg" data-parallax-y="45">
+        <img src="assets/editorial/interlude-pine-valley-1440.webp" srcset="assets/editorial/interlude-pine-valley-768.webp 768w, assets/editorial/interlude-pine-valley-1440.webp 1440w" sizes="100vw" alt="Illustrative 2D panoramic artwork of Khasi Hills valley" width="1440" height="900" loading="lazy">
+      </div>
+      <div class="why-section__inner">
+        <div class="marquee-section" data-marquee aria-label="Why choose Plot Vista">
+          <div class="marquee-track">
+            <div class="marquee-item">Why choose plot vista ·</div>
+            <div class="marquee-item">Why choose plot vista ·</div>
+            <div class="marquee-item">Why choose plot vista ·</div>
+            <div class="marquee-item">Why choose plot vista ·</div>
+          </div>
+        </div>
+
+        <div class="padding-global">
+          <div class="container-large why-grid">
+            <article class="why-card" data-reveal>
+              <span class="eyebrow">Every reel transcribed</span>
+              <h3 class="heading-lead-48" style="font-size:2.35rem;">Fact-checked listings</h3>
+              <p class="text-body-18">Locations, areas, per-sq-ft rates, and Khasi notes such as <em>kyrkieh</em> (urgent) and <em>dang duna</em> (price negotiable) come straight from Plot Vista Shillong’s Instagram posts.</p>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="eyebrow">Direct contact</span>
+              <h3 class="heading-lead-48" style="font-size:2.35rem;">One number: 6009507116</h3>
+              <p class="text-body-18">Call or send a pre-filled WhatsApp message for any single property, shortlisted comparison, or seller listing without middleman clutter.</p>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="eyebrow">Subdivision clarity</span>
+              <h3 class="heading-lead-48" style="font-size:2.35rem;">Plot cost estimator</h3>
+              <p class="text-body-18">Where landowners offer smaller subdivided blocks (“ai plot”), preview exact size × rate totals before scheduling your visit.</p>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="eyebrow">Local rules respected</span>
+              <h3 class="heading-lead-48" style="font-size:2.35rem;">Meghalaya awareness</h3>
+              <p class="text-body-18">Every enquiry reminds buyers to confirm Meghalaya land-transfer eligibility and paperwork with the agent before paying any advance.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

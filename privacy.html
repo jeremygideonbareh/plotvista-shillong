@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Privacy &amp; Demo Storage Notice — Plot Vista Shillong</title>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.PV_MOTION.initAll(() => window.PV_UI.injectChrome({ overHero: false }));
+    });
+  </script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+  <main class="subpage-hero padding-global" style="padding-bottom:4rem;">
+    <div class="container-medium">
+      <h1 class="heading-subpage-h1">Privacy &amp; Browser Demo Notice</h1>
+      <div class="line" style="margin:1.5rem 0 2rem;"></div>
+      <p class="text-body-18" style="margin-bottom:1rem;">This site is a static pitch demonstration built for Plot Vista Shillong. There is no server-side database or tracking analytics cookie.</p>
+      <p class="text-body-18" style="margin-bottom:1rem;">Your shortlisted properties, animation toggle preference, Owner’s Desk edits, and sample site-visit requests are saved solely inside your browser’s <code>localStorage</code> and <code>sessionStorage</code>. Submitting a visit request opens a pre-filled WhatsApp message directly to +91 60095 07116 so you decide whether to send it.</p>
+      <p class="text-body-18">You can clear all saved demo data anytime from the <a href="desk.html" style="text-decoration:underline;">Owner’s Desk</a> or your browser’s site storage settings.</p>
+    </div>
+  </main>
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

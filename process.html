@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Our Process — Plot Vista Shillong</title>
+  <meta name="description" content="How Plot Vista Shillong helps you shortlist, estimate, visit, and inspect plots and properties across Shillong.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.PV_MOTION.initAll(() => {
+        window.PV_UI.injectChrome({ overHero: false, active: 'process' });
+        document.getElementById('pv-proc-cta').innerHTML =
+          window.PV_UI.button040HTML('Book a site visit', 'contact.html#book-visit', 'is--yellow');
+      });
+    });
+  </script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Step by Step</span>
+        <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.96" data-stagger-text>Our process</h1>
+        <div class="line" style="margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="process-preview-section padding-global">
+      <div class="container-large">
+        <div class="process-preview__head">
+          <h2 class="heading-section-80">Five practical steps from reel to site visit.</h2>
+          <div id="pv-proc-cta"></div>
+        </div>
+        <div data-follower-collection>
+          <a href="properties.html" class="preview-item" data-follower-item data-follower-img="assets/listings/lariti-4150-urgent-480.webp" data-follower-label="Filter 34 listings">
+            <span class="eyebrow">01</span>
+            <h3 class="heading-lead-48">Search &amp; Filter</h3>
+            <p class="text-body-18">Filter by Shillong corridor, nearby landmark, area, budget, or urgent/negotiable status.</p>
+            <span class="pv-chip-btn">Browse →</span>
+          </a>
+          <a href="property.html?id=mawkasiang-10000" class="preview-item" data-follower-item data-follower-img="assets/listings/mawkasiang-10000-480.webp" data-follower-label="Compare &amp; calculate">
+            <span class="eyebrow">02</span>
+            <h3 class="heading-lead-48">Compare &amp; Estimate</h3>
+            <p class="text-body-18">Heart multiple plots to compare side by side and test sub-plot sizes with the cost slider.</p>
+            <span class="pv-chip-btn">Open →</span>
+          </a>
+          <a href="contact.html#book-visit" class="preview-item" data-follower-item data-follower-img="assets/listings/lyngkien-5000-480.webp" data-follower-label="Mon–Sat slots">
+            <span class="eyebrow">03</span>
+            <h3 class="heading-lead-48">Request a Visit</h3>
+            <p class="text-body-18">Pick your shortlist, preferred Monday–Saturday date, and time slot to send a structured WhatsApp request.</p>
+            <span class="pv-chip-btn">Schedule →</span>
+          </a>
+          <a href="solutions.html#land-law" class="preview-item" data-follower-item data-follower-img="assets/listings/mawpat-nazareth-3200-480.webp" data-follower-label="Verify documents">
+            <span class="eyebrow">04</span>
+            <h3 class="heading-lead-48">Verify Eligibility</h3>
+            <p class="text-body-18">Check Meghalaya land-transfer eligibility, road width, and title records before paying any advance.</p>
+            <span class="pv-chip-btn">Read note →</span>
+          </a>
+          <a href="tel:+916009507116" data-no-transition class="preview-item" data-follower-item data-follower-img="assets/listings/siejiong-5000-480.webp" data-follower-label="Call 6009507116">
+            <span class="eyebrow">05</span>
+            <h3 class="heading-lead-48">Owner Discussion</h3>
+            <p class="text-body-18">Discuss final terms and inspection timings directly on 6009507116.</p>
+            <span class="pv-chip-btn">Call ↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="preview-follower" id="pv-preview-follower" aria-hidden="true">
+        <div class="preview-follower__inner">
+          <div class="preview-follower__visual-stack"></div>
+          <div class="preview-follower__label">Step</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

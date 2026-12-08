@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f1f1">
+  <title>Shillong &amp; New Shillong Localities — Plot Vista Shillong</title>
+  <meta name="description" content="Explore property corridors across Shillong and New Shillong: Lyngkien, Mawkasiang, Lariti, Mawpat, Siejiong, Banuin, Umbir, Mawkhanu, and European Ward.">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/gsap/CustomEase.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/motion.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.PV_MOTION.initAll(() => {
+        window.PV_UI.injectChrome({ overHero: false, active: 'shillong' });
+        const all = window.PV_STORE.getAllProperties();
+        const grid = document.getElementById('pv-localities-grid');
+        if (grid) {
+          grid.innerHTML = window.PV_DATA.corridors.map((c) => {
+            const count = all.filter((p) => p.locality === c.slug).length;
+            return `
+              <article class="why-card" style="background:var(--sand-100);" data-reveal>
+                <img src="${c.image}" alt="${c.name}" style="width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:0.75rem;">
+                <span class="eyebrow">${c.tag}</span>
+                <h2 class="heading-lead-48" style="font-size:2rem;">${c.name}</h2>
+                <p class="text-body-18">${c.summary}</p>
+                <div style="margin-top:auto;padding-top:0.75rem;">
+                  <a class="pv-chip-btn" href="properties.html?locality=${encodeURIComponent(c.slug)}">View ${count} listing${count === 1 ? '' : 's'} →</a>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+      });
+    });
+  </script>
+</head>
+<body>
+  <div id="pv-nav-mount"></div>
+
+  <main>
+    <section class="subpage-hero padding-global">
+      <div class="container-large">
+        <span class="eyebrow">Corridors &amp; Landmarks</span>
+        <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">It’s about knowing Shillong’s growth belts.</h1>
+        <div class="line" style="margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="padding-global" style="padding-bottom:4rem;">
+      <div class="container-large why-grid" id="pv-localities-grid"></div>
+    </section>
+  </main>
+
+  <div id="pv-footer-mount"></div>
+</body>
+</html>

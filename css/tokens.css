@@ -1,0 +1,55 @@
+/* Self-hosted fonts (Cormorant Garamond + Golos Text) & Mejuma-matched design tokens */
+@import url('../assets/fonts/fonts.css');
+
+:root {
+  /* Core Mejuma Palette (preserved 1:1) */
+  --sand-50: #f1f1f1;
+  --sand-100: #e8e4e1;
+  --sand-300: #c5beb4;
+  --green-950: #38352c;
+  --green-600: #82886e;
+  --yellow: #ffca4f;
+
+  /* Semantic surfaces & inks */
+  --bg-page: var(--sand-50);
+  --bg-card: var(--sand-100);
+  --bg-taupe: var(--sand-300);
+  --ink-primary: var(--green-950);
+  --ink-muted: var(--green-600);
+  --ink-inverse: var(--sand-50);
+  --border-hairline: rgba(56, 53, 44, 0.2);
+
+  /* Typography */
+  --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+  /* Easing & timings matched to Mejuma */
+  --ease-nav: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-wipe: cubic-bezier(0.6, 0.08, 0.02, 0.99);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-color: 0.45s;
+
+  /* Layout spacing */
+  --pad-global: 3rem;
+  --container-large: 80rem;
+  --container-medium: 64rem;
+  --container-small: 48rem;
+
+  /* .button-040 tokens */
+  --btn-height: 3rem;
+  --btn-pad-x: 1.5rem;
+  --btn-gap: 0.25rem;
+  --btn-radius: 999px;
+}
+
+@media screen and (max-width: 991px) {
+  :root {
+    --pad-global: 2rem;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  :root {
+    --pad-global: 1rem;
+  }
+}
