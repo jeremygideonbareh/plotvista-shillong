@@ -55,8 +55,8 @@
 
 .desk-board {
   display: grid;
-  grid-template-columns: repeat(6, minmax(230px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(6, minmax(190px, 1fr));
+  gap: 0.85rem;
   overflow-x: auto;
   padding-bottom: 1rem;
 }

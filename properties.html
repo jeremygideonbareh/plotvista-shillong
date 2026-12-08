@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f1f1f1">
   <title>All Properties — Plot Vista Shillong</title>
   <meta name="description" content="Search and filter plots, houses, and commercial rentals across Shillong & New Shillong. Compare saved properties and view Instagram reel popularity.">
+  <script>try{if(sessionStorage.getItem('pv_loaded')==='1')document.documentElement.classList.add('pv-skip-loader');if(localStorage.getItem('pv_motion_off')==='1')document.documentElement.classList.add('motion-off','pv-skip-loader');}catch(e){}</script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
   <link rel="stylesheet" href="vendor/lenis/lenis.css">
@@ -26,24 +27,34 @@
   <script src="js/properties.js" defer></script>
 </head>
 <body>
+  <a class="sr-only" href="#main-content">Skip to main content</a>
   <div id="pv-nav-mount"></div>
 
-  <main>
+  <main id="main-content">
     <section class="subpage-hero padding-global">
       <div class="container-large">
-        <span class="eyebrow">Shillong &amp; New Shillong Directory</span>
-        <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">Discover our properties.</h1>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.25rem;">
+          <div>
+            <span class="eyebrow">Shillong &amp; New Shillong Directory</span>
+            <h1 class="heading-subpage-h1" style="margin-top:0.5rem;">Discover our properties.</h1>
+          </div>
+          <div id="pv-props-sell-cta"></div>
+        </div>
         <div class="line" style="margin-top:2rem;"></div>
       </div>
     </section>
 
     <section class="padding-global" style="padding-bottom:4rem;">
       <div class="container-large">
+        <div id="pv-recent-strip" style="display:none;margin-bottom:1.25rem;"></div>
+
+        <div class="chip-group" id="pv-locality-quick-pills" style="margin-bottom:1.25rem;" role="group" aria-label="Filter by Shillong corridor"></div>
+
         <div class="filter-toolbar" role="search" aria-label="Property search and filters">
           <div class="filter-top-row">
             <div class="pv-field search-wrap">
               <label for="pv-search-input">Search by location or landmark</label>
-              <input id="pv-search-input" type="search" class="pv-input" placeholder="New Secretariat, Lariti, Mawkasiang, Nazareth Hospital, stadium…" autocomplete="off">
+              <input id="pv-search-input" type="search" class="pv-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pv-search-suggestions" placeholder="New Secretariat, Lariti, Mawkasiang, Nazareth Hospital, stadium…" autocomplete="off">
               <div class="search-suggestions" id="pv-search-suggestions" role="listbox" aria-label="Location suggestions"></div>
             </div>
             <div class="pv-field">
@@ -64,7 +75,8 @@
               <label for="pv-sort-select">Sort by</label>
               <select id="pv-sort-select" class="pv-select">
                 <option value="most_watched">Most watched (IG reels)</option>
-                <option value="newest">Newest first</option>
+                <option value="newest">Most recent first</option>
+                <option value="locality">By location (A–Z)</option>
                 <option value="lowest_price">Lowest total price</option>
                 <option value="lowest_rate">Lowest rate / sq ft</option>
                 <option value="largest">Largest area</option>

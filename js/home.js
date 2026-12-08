@@ -25,22 +25,25 @@
     // Hero & Banner CTAs via .button-040
     const heroCtaMount = document.getElementById('pv-hero-cta');
     if (heroCtaMount) {
-      heroCtaMount.innerHTML = window.PV_UI.button040HTML('Explore all properties', 'properties.html', 'is--light');
+      heroCtaMount.innerHTML = `
+        ${window.PV_UI.button040HTML('Explore all properties', 'properties.html?sort=most_watched', 'is--light')}
+        ${window.PV_UI.button040HTML('Request to sell your property', null, 'is--yellow', 'data-panel-trigger="sell-property"')}
+      `;
     }
     const introCtaMount = document.getElementById('pv-intro-cta');
     if (introCtaMount) {
       introCtaMount.innerHTML = `
         ${window.PV_UI.button040HTML('How it works', 'process.html', 'is--outline-dark')}
-        ${window.PV_UI.button040HTML('Sell your property', window.PV_UI.sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition')}
+        ${window.PV_UI.button040HTML('Request to sell your property', null, 'is--yellow', 'data-panel-trigger="sell-property"')}
       `;
     }
     const selectedCtaMount = document.getElementById('pv-selected-cta');
     if (selectedCtaMount) {
-      selectedCtaMount.innerHTML = window.PV_UI.button040HTML(`View all ${all.length} properties`, 'properties.html', 'is--dark');
+      selectedCtaMount.innerHTML = window.PV_UI.button040HTML(`View all ${all.length} properties`, 'properties.html?sort=most_watched', 'is--dark');
     }
     const sellBannerCta = document.getElementById('pv-sell-banner-cta');
     if (sellBannerCta) {
-      sellBannerCta.innerHTML = window.PV_UI.button040HTML('Sell via WhatsApp', window.PV_UI.sellWhatsAppUrl(), 'is--outline-dark', 'target="_blank" rel="noopener noreferrer" data-no-transition');
+      sellBannerCta.innerHTML = window.PV_UI.button040HTML('Request to sell property', null, 'is--outline-dark', 'data-panel-trigger="sell-property"');
     }
     const processCtaMount = document.getElementById('pv-process-cta');
     if (processCtaMount) {
@@ -74,7 +77,7 @@
         <div class="swiper-slide" data-cursor-label="Explore">
           <a href="properties.html?locality=${encodeURIComponent(c.slug)}" style="display:block;height:100%;">
             <div class="corridor-card__img">
-              <img src="${c.image}" alt="${c.name}" width="480" height="320" loading="lazy">
+              <img src="${c.image}" alt="${c.name}" width="480" height="320" loading="lazy" decoding="async">
             </div>
             <div class="corridor-card__body">
               <span class="eyebrow" style="font-size:0.75rem;">${c.tag}</span>
@@ -85,14 +88,15 @@
         </div>
       `).join('');
 
-      if (window.Swiper && !window.PV_STORE.isMotionOff()) {
+      if (window.Swiper) {
+        const motionOff = window.PV_STORE.isMotionOff();
         new Swiper('.corridor-swiper', {
           slidesPerView: 1.15,
           spaceBetween: 16,
           grabCursor: true,
-          loop: true,
-          speed: 800,
-          autoplay: {
+          loop: !motionOff,
+          speed: motionOff ? 0 : 800,
+          autoplay: motionOff ? false : {
             delay: 2200,
             disableOnInteraction: false,
             pauseOnMouseEnter: true

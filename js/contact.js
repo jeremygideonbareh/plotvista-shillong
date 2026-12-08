@@ -4,7 +4,7 @@
     '10:00 AM – 11:30 AM',
     '12:00 PM – 1:30 PM',
     '2:30 PM – 4:00 PM',
-    '4:00 PM – 5:30 PM'
+    '4:00 PM – 5:00 PM (winter daylight permitting)'
   ];
 
   function toLocalISO(d) {
@@ -37,33 +37,47 @@
 
     const sellBtnMount = document.getElementById('pv-contact-sell-btn');
     if (sellBtnMount) {
-      sellBtnMount.innerHTML = window.PV_UI.button040HTML('Sell your property on WhatsApp', window.PV_UI.sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition');
+      sellBtnMount.innerHTML = window.PV_UI.button040HTML('Request to sell your property', null, 'is--yellow', 'data-panel-trigger="sell-property"');
     }
 
     const all = window.PV_STORE.getAllProperties();
     const params = new URLSearchParams(window.location.search);
     const preselectedIds = new Set((params.get('props') || '').split(',').filter(Boolean));
 
-    // Property multi-select checklist
+    // Sort preselected first, exclude sold properties
+    const availableProps = all.filter((p) => p.status !== 'sold');
+    availableProps.sort((a, b) => (preselectedIds.has(b.id) ? 1 : 0) - (preselectedIds.has(a.id) ? 1 : 0));
+
     const propChecklist = document.getElementById('pv-visit-props');
     if (propChecklist) {
-      propChecklist.innerHTML = all.map((p) => `
+      propChecklist.innerHTML = availableProps.map((p) => `
         <label class="visit-prop-item">
           <input type="checkbox" name="visitProps" value="${p.id}" ${preselectedIds.has(p.id) ? 'checked' : ''}>
           <span><strong>${p.title}</strong><br><span style="color:var(--ink-muted);font-size:0.75rem;">${p.priceDisplay} · ${p.areaDisplay}</span></span>
         </label>
       `).join('');
     }
+    const propFilterIn = document.getElementById('pv-visit-prop-filter');
+    propFilterIn?.addEventListener('input', () => {
+      const q = propFilterIn.value.trim().toLowerCase();
+      propChecklist?.querySelectorAll('.visit-prop-item').forEach((lbl) => {
+        lbl.style.display = lbl.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    });
 
-    // 21-day non-Sunday date chips + hidden/sync date select
+    // 21-day non-Sunday date chips + bounded date input
     const validDays = getNext21DaysNoSundays();
+    const minISO = validDays[0]?.iso || '';
+    const maxISO = validDays[validDays.length - 1]?.iso || '';
     const dateChipsMount = document.getElementById('pv-visit-dates');
     const dateInput = document.getElementById('pv-visit-date-input');
     if (dateChipsMount && dateInput) {
+      if (minISO) dateInput.min = minISO;
+      if (maxISO) dateInput.max = maxISO;
       dateChipsMount.innerHTML = validDays.map((d, i) => `
         <button type="button" class="visit-date-btn" data-visit-date="${d.iso}" aria-pressed="${i === 0 ? 'true' : 'false'}">${d.label}</button>
       `).join('');
-      dateInput.value = validDays[0]?.iso || '';
+      dateInput.value = minISO;
 
       dateChipsMount.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-visit-date]');
@@ -74,7 +88,8 @@
       });
 
       dateInput.addEventListener('input', () => {
-        if (dateInput.value && !isSundayISO(dateInput.value)) {
+        dateChipsMount.querySelectorAll('.visit-date-btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.visitDate === dateInput.value ? 'true' : 'false'));
+        if (dateInput.value && !isSundayISO(dateInput.value) && (!minISO || dateInput.value >= minISO) && (!maxISO || dateInput.value <= maxISO)) {
           clearFieldError(dateInput, 'pv-visit-date-error');
         }
       });
@@ -133,6 +148,9 @@
         valid = false;
       } else if (isSundayISO(dateInput.value)) {
         setFieldError(dateInput, 'pv-visit-date-error', 'Site visits are not scheduled on Sundays. Please choose Monday–Saturday.');
+        valid = false;
+      } else if ((minISO && dateInput.value < minISO) || (maxISO && dateInput.value > maxISO)) {
+        setFieldError(dateInput, 'pv-visit-date-error', 'Please pick a date within the next 3 weeks.');
         valid = false;
       } else {
         clearFieldError(dateInput, 'pv-visit-date-error');
@@ -194,7 +212,10 @@
             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
               <a class="button-040 is--yellow" id="pv-wa-launch-link" href="${waHref}" target="_blank" rel="noopener noreferrer" data-no-transition>
                 <span class="button-040__text-wrap"><span class="button-040__text-inner">Open WhatsApp to 6009507116</span></span>
-                <span class="button-040__icon-wrap"><svg class="button-040__icon" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="button-040__icon-wrap">
+                  <svg class="button-040__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <svg class="button-040__icon is-duplicate" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
               </a>
               <a class="pv-chip-btn" href="desk.html">View on Owner’s Desk</a>
             </div>

@@ -25,8 +25,21 @@ window.PV_UI = (() => {
   }
 
   function mapsSearchUrl(prop) {
-    const q = `${prop.landmark || prop.locationRaw} Shillong Meghalaya`;
+    const q = `${prop.locality || prop.locationRaw} Shillong Meghalaya`;
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  }
+
+  function formatDualRateHelper(prop) {
+    if (prop.ratePerSqftINR && prop.areaSqft && !prop.priceDisplay.toLowerCase().includes('lakh') && !prop.priceDisplay.toLowerCase().includes('cr') && prop.totalPriceINR) {
+      const totalLakh = prop.totalPriceINR >= 10000000
+        ? `₹${(prop.totalPriceINR / 10000000).toFixed(2)} Cr`
+        : `₹${(prop.totalPriceINR / 100000).toFixed(2)} lakh`;
+      return `Total ~${totalLakh}`;
+    }
+    if (!prop.ratePerSqftINR && prop.totalPriceINR && prop.areaSqft) {
+      return `~₹${Math.round(prop.totalPriceINR / prop.areaSqft).toLocaleString('en-IN')}/sq ft`;
+    }
+    return '';
   }
 
   function formatStatusBadge(status) {
@@ -39,9 +52,10 @@ window.PV_UI = (() => {
     const saved = window.PV_STORE.isShortlisted(prop.id);
     const hasImg = prop.images && prop.images.length > 0;
     const firstImg = hasImg ? prop.images[0] : null;
+    const dualHelper = formatDualRateHelper(prop);
     const viewsLabel = prop.views !== null && prop.views !== undefined
-      ? `${Number(prop.views).toLocaleString('en-IN')} views on Instagram (read ${prop.viewsDate || '8 Dec 2026'})`
-      : 'Photo listing on Instagram (read 8 Dec 2026)';
+      ? `${Number(prop.views).toLocaleString('en-IN')} views on Instagram (read on ${prop.viewsDate || '8 Dec 2026'})`
+      : `Photo listing (${prop.viewsDate || 'read on 8 Dec 2026'})`;
 
     return `
       <article class="property-card ${horizontal ? 'is-horizontal' : ''}" data-flip-id="${prop.id}" data-prop-id="${prop.id}" data-cursor-label="View">
@@ -60,10 +74,10 @@ window.PV_UI = (() => {
             ${hasImg
               ? `<img src="${firstImg.w480}" srcset="${firstImg.w480} 480w, ${firstImg.w960} 960w" sizes="(max-width: 767px) 100vw, 50vw" alt="${prop.title} in ${prop.locationRaw}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" width="960" height="640">`
               : `<div class="property-card__no-photo">
-                  <span class="eyebrow" style="color:var(--sand-300)">Text-only Instagram notice</span>
+                  <span class="eyebrow" style="color:var(--sand-300)">No unobstructed photo</span>
                   <div>
                     <p class="heading-lead-48" style="font-size:1.75rem;margin-bottom:0.5rem;">${prop.title}</p>
-                    <p style="font-size:0.875rem;color:var(--sand-300);margin:0;">${prop.locationRaw} · Photo not published on original post</p>
+                    <p style="font-size:0.875rem;color:var(--sand-300);margin:0;">${prop.locationRaw} · Text notice published on @plotvista_shillong</p>
                   </div>
                 </div>`
             }
@@ -81,7 +95,7 @@ window.PV_UI = (() => {
             <div class="property-card__specs">
               <div>
                 <div class="property-card__spec-label">Price</div>
-                <div class="property-card__spec-val">${prop.priceDisplay}</div>
+                <div class="property-card__spec-val">${prop.priceDisplay}${dualHelper ? `<span style="display:block;font-size:0.75rem;font-weight:400;color:var(--ink-muted);">${dualHelper}</span>` : ''}</div>
               </div>
               <div>
                 <div class="property-card__spec-label">Area</div>
@@ -131,21 +145,21 @@ window.PV_UI = (() => {
             </nav>
             <div class="nav__island">
               <button type="button" class="nav__shortlist-pill" data-panel-trigger="shortlist-compare" aria-label="Open saved shortlist">
-                <span>Saved</span>
+                <span class="nav__shortlist-label">Saved</span>
                 <span class="nav__shortlist-count" id="pv-nav-shortlist-count">${shortlistCount}</span>
               </button>
               <button type="button" class="button-040 ${overHero ? 'is--light' : 'is--dark'}" id="pv-menu-toggle" aria-expanded="false" aria-controls="pv-nav-base">
                 <span class="button-040__text-wrap"><span class="button-040__text-inner" id="pv-menu-label">Menu</span></span>
                 <span class="button-040__icon-wrap">
-                  <svg class="button-040__icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/></svg>
-                  <svg class="button-040__icon is-duplicate" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <svg class="button-040__icon" id="pv-menu-icon-main" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/></svg>
+                  <svg class="button-040__icon is-duplicate" id="pv-menu-icon-dup" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/></svg>
                 </span>
               </button>
             </div>
           </div>
         </header>
 
-        <div class="nav-base" id="pv-nav-base" aria-hidden="true">
+        <div class="nav-base" id="pv-nav-base" aria-hidden="true" inert>
           <div class="nav-base__grid">
             <nav class="nav-links__wrapper" aria-label="Full site navigation">
               <a class="nav-link" href="properties.html"><span class="nav-link__num">01</span><span>All Properties</span></a>
@@ -168,7 +182,7 @@ window.PV_UI = (() => {
               <div>
                 <div class="nav-base__label">Direct Actions</div>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.5rem;">
-                  ${button040HTML('Sell your property', sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition')}
+                  ${button040HTML('Request to sell property', null, 'is--yellow', 'data-panel-trigger="sell-property"')}
                 </div>
               </div>
             </div>
@@ -184,19 +198,41 @@ window.PV_UI = (() => {
       const toggleBtn = document.getElementById('pv-menu-toggle');
       const menuBase = document.getElementById('pv-nav-base');
       const menuLabel = document.getElementById('pv-menu-label');
+      const menuIconMain = document.getElementById('pv-menu-icon-main');
+      const menuIconDup = document.getElementById('pv-menu-icon-dup');
+      let lastMenuTrigger = null;
 
-      const setMenuOpen = (open) => {
+      const setMenuIcon = (open) => {
+        const dotMarkup = '<circle cx="8" cy="8" r="2.2"/>';
+        const closeMarkup = '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+        [menuIconMain, menuIconDup].forEach((ic) => {
+          if (!ic) return;
+          ic.setAttribute('fill', open ? 'none' : 'currentColor');
+          ic.innerHTML = open ? closeMarkup : dotMarkup;
+        });
+      };
+
+      const setMenuOpen = (open, restoreFocus = true) => {
         header.classList.toggle('is-menu-open', open);
         menuBase.classList.toggle('is-open', open);
         menuBase.setAttribute('aria-hidden', open ? 'false' : 'true');
+        menuBase.inert = !open;
         toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         if (menuLabel) menuLabel.textContent = open ? 'Close' : 'Menu';
+        setMenuIcon(open);
         if (open) {
+          lastMenuTrigger = document.activeElement;
           toggleBtn.classList.remove('is--light');
           toggleBtn.classList.add('is--dark');
-        } else if (overHero && window.scrollY < 100) {
-          toggleBtn.classList.remove('is--dark');
-          toggleBtn.classList.add('is--light');
+          menuBase.querySelector('.nav-link')?.focus();
+        } else {
+          if (overHero && window.scrollY < 100) {
+            toggleBtn.classList.remove('is--dark');
+            toggleBtn.classList.add('is--light');
+          }
+          if (restoreFocus && lastMenuTrigger) {
+            toggleBtn.focus();
+          }
         }
       };
 
@@ -204,11 +240,30 @@ window.PV_UI = (() => {
         setMenuOpen(!menuBase.classList.contains('is-open'));
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && menuBase.classList.contains('is-open')) setMenuOpen(false);
+        if (e.key === 'Escape' && menuBase.classList.contains('is-open')) {
+          setMenuOpen(false, true);
+        }
+        if (e.key === 'Tab' && menuBase.classList.contains('is-open')) {
+          const focusables = [toggleBtn, ...menuBase.querySelectorAll('a[href], button:not([disabled])')];
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       });
+      window.addEventListener('pv:force-close-menu', () => setMenuOpen(false, false));
 
+      let lastScrolled = null;
       const onScroll = () => {
         const scrolled = window.scrollY > 100;
+        if (scrolled === lastScrolled && !menuBase.classList.contains('is-open')) return;
+        lastScrolled = scrolled;
         header.classList.toggle('is-scrolled', scrolled);
         if (!menuBase.classList.contains('is-open')) {
           if (scrolled || !overHero) {
@@ -230,11 +285,12 @@ window.PV_UI = (() => {
       const motionOff = window.PV_STORE.isMotionOff();
       footerMount.innerHTML = `
         <footer class="site-footer padding-global">
+          <div class="container-large">
           <div class="line"></div>
           <div class="footer-col">
             <div>
               <div class="footer-story-card">
-                <img src="assets/editorial/about-landscape-768.webp" alt="Illustrative 2D landscape of pine hills in Shillong" width="768" height="480" loading="lazy">
+                <img src="assets/editorial/about-landscape-768.webp" alt="Illustrative 2D landscape of pine hills in Shillong" width="768" height="480" loading="lazy" decoding="async">
                 <div class="footer-story-card__cta">
                   ${button040HTML('Book a site visit', 'contact.html#book-visit', 'is--yellow')}
                 </div>
@@ -258,9 +314,9 @@ window.PV_UI = (() => {
               <div class="footer-links" style="margin-bottom:1.75rem;">
                 <a class="footer-link is-huge" href="tel:+916009507116">+91 60095 07116</a>
               </div>
-              <div class="footer-heading">WhatsApp Direct</div>
+              <div class="footer-heading">List Your Property</div>
               <div class="footer-links">
-                <a class="footer-link is-huge" href="${sellWhatsAppUrl()}" target="_blank" rel="noopener noreferrer" data-no-transition>Sell your property</a>
+                <button type="button" class="footer-link is-huge" style="text-align:left;" data-panel-trigger="sell-property">Request to sell your property</button>
               </div>
             </div>
             <div>
@@ -293,6 +349,7 @@ window.PV_UI = (() => {
           </div>
           <div class="footer-legal-notes">
             <span><strong>Meghalaya Land Transfer Note:</strong> ${window.PV_DATA.agency.meghalayaNote}</span>
+          </div>
           </div>
         </footer>
       `;
@@ -373,16 +430,148 @@ window.PV_UI = (() => {
     });
   }
 
+  function setBackgroundInert(inertVal) {
+    ['header#pv-header', 'main', 'footer.site-footer', '#pv-notice-banner', '#pv-shortlist-bar'].forEach((sel) => {
+      const node = document.querySelector(sel);
+      if (node) node.inert = inertVal;
+    });
+  }
+
   let lastTriggerEl = null;
-  function openDrawer(modeOrPropId) {
+  function openDrawer(modeOrPropId, triggerEl = null) {
     const backdrop = document.getElementById('pv-drawer-backdrop');
     const title = document.getElementById('pv-drawer-title');
     const body = document.getElementById('pv-drawer-body');
     if (!backdrop || !body) return;
 
-    lastTriggerEl = document.activeElement;
+    lastTriggerEl = triggerEl || document.activeElement;
 
-    if (modeOrPropId === 'shortlist-compare') {
+    if (modeOrPropId === 'sell-property') {
+      title.textContent = 'Request to Sell Your Property';
+      body.innerHTML = `
+        <p class="text-body-18">Looking to sell or rent out land, a residential plot, a house, or a shop in Shillong? Submit your property summary below — it saves to this demo’s Owner’s Desk and builds your ready WhatsApp message for <strong>6009507116</strong>.</p>
+        <form id="pv-sell-drawer-form" style="display:flex;flex-direction:column;gap:1rem;" novalidate>
+          <div class="visit-row-2">
+            <div class="pv-field">
+              <label for="pv-sell-name">Your full name</label>
+              <input id="pv-sell-name" class="pv-input" required placeholder="Owner or representative name">
+              <div class="pv-error-msg" id="pv-sell-name-err" role="alert"></div>
+            </div>
+            <div class="pv-field">
+              <label for="pv-sell-phone">10-digit Indian mobile</label>
+              <input id="pv-sell-phone" type="tel" inputmode="numeric" maxlength="20" class="pv-input" required placeholder="e.g. 9863012345">
+              <div class="pv-error-msg" id="pv-sell-phone-err" role="alert"></div>
+            </div>
+          </div>
+          <div class="visit-row-2">
+            <div class="pv-field">
+              <label for="pv-sell-locality">Locality / Area in Shillong</label>
+              <input id="pv-sell-locality" class="pv-input" required placeholder="e.g. Mawkasiang near Lariti">
+              <div class="pv-error-msg" id="pv-sell-loc-err" role="alert"></div>
+            </div>
+            <div class="pv-field">
+              <label for="pv-sell-type">Property type</label>
+              <select id="pv-sell-type" class="pv-select">
+                <option value="plot">Land / Residential Plot</option>
+                <option value="house">House / Residential Building</option>
+                <option value="shop">Commercial Shop / Space</option>
+              </select>
+            </div>
+          </div>
+          <div class="visit-row-2">
+            <div class="pv-field">
+              <label for="pv-sell-area">Approximate area (sq ft / acres)</label>
+              <input id="pv-sell-area" class="pv-input" placeholder="e.g. 4,500 sq ft">
+            </div>
+            <div class="pv-field">
+              <label for="pv-sell-price">Expected price or rate</label>
+              <input id="pv-sell-price" class="pv-input" placeholder="e.g. ₹1,800 / sq ft or ₹55 lakh">
+            </div>
+          </div>
+          <div class="pv-field">
+            <label for="pv-sell-notes">Land &amp; road details (optional)</label>
+            <textarea id="pv-sell-notes" rows="2" class="pv-textarea" placeholder="Road access width, Ri Kynti/patta note, whether negotiable or sold in plots"></textarea>
+          </div>
+          <button type="submit" class="button-040 is--yellow" style="align-self:flex-start;">
+            <span class="button-040__text-wrap"><span class="button-040__text-inner">Submit request &amp; prepare WhatsApp</span></span>
+            <span class="button-040__icon-wrap">${ARROW_SVG}${ARROW_DUP_SVG}</span>
+          </button>
+        </form>
+        <div id="pv-sell-result" style="display:none;"></div>
+      `;
+
+      const form = document.getElementById('pv-sell-drawer-form');
+      const nameIn = document.getElementById('pv-sell-name');
+      const phoneIn = document.getElementById('pv-sell-phone');
+      const locIn = document.getElementById('pv-sell-locality');
+      nameIn?.addEventListener('input', () => { if (nameIn.value.trim().length >= 2) { nameIn.removeAttribute('aria-invalid'); document.getElementById('pv-sell-name-err').textContent = ''; } });
+      phoneIn?.addEventListener('input', () => { if (window.PV_STORE.isValidIndianMobile(phoneIn.value)) { phoneIn.removeAttribute('aria-invalid'); document.getElementById('pv-sell-phone-err').textContent = ''; } });
+      locIn?.addEventListener('input', () => { if (locIn.value.trim().length >= 2) { locIn.removeAttribute('aria-invalid'); document.getElementById('pv-sell-loc-err').textContent = ''; } });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let ok = true;
+        if ((nameIn.value || '').trim().length < 2) {
+          nameIn.setAttribute('aria-invalid', 'true');
+          document.getElementById('pv-sell-name-err').textContent = 'Enter your name (at least 2 characters).';
+          ok = false;
+        }
+        if (!window.PV_STORE.isValidIndianMobile(phoneIn.value)) {
+          phoneIn.setAttribute('aria-invalid', 'true');
+          document.getElementById('pv-sell-phone-err').textContent = 'Enter a valid 10-digit Indian mobile starting with 6–9.';
+          ok = false;
+        }
+        if ((locIn.value || '').trim().length < 2) {
+          locIn.setAttribute('aria-invalid', 'true');
+          document.getElementById('pv-sell-loc-err').textContent = 'Enter the locality or landmark in Shillong.';
+          ok = false;
+        }
+        if (!ok) return;
+
+        const areaTxt = document.getElementById('pv-sell-area').value.trim();
+        const sqftMatch = areaTxt.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+        const areaSqft = sqftMatch && !areaTxt.toLowerCase().includes('acre') ? Number(sqftMatch[1]) : null;
+        const priceTxt = document.getElementById('pv-sell-price').value.trim();
+        const typeVal = document.getElementById('pv-sell-type').value;
+        const notesTxt = document.getElementById('pv-sell-notes').value.trim();
+
+        window.PV_STORE.addSellerRequest({
+          name: nameIn.value.trim(),
+          phone: phoneIn.value,
+          locality: locIn.value.trim(),
+          type: typeVal,
+          areaDisplay: areaTxt,
+          areaSqft,
+          priceDisplay: priceTxt,
+          notes: notesTxt
+        });
+
+        const waMsg = [
+          'Hi Plot Vista Shillong, I would like to list my property for sale/rent:',
+          `• Owner/Contact: ${nameIn.value.trim()} (${window.PV_STORE.normalizePhone(phoneIn.value)})`,
+          `• Locality: ${locIn.value.trim()}`,
+          `• Type: ${typeVal}`,
+          areaTxt ? `• Area: ${areaTxt}` : '',
+          priceTxt ? `• Expected Price: ${priceTxt}` : '',
+          notesTxt ? `• Notes: ${notesTxt}` : ''
+        ].filter(Boolean).join('\n');
+        const waHref = `${window.PV_DATA.agency.whatsappBase}?text=${encodeURIComponent(waMsg)}`;
+        const res = document.getElementById('pv-sell-result');
+        if (res) {
+          res.style.display = 'block';
+          res.innerHTML = `
+            <div style="background:var(--sand-100);padding:1.25rem;border-left:3px solid var(--green-950);">
+              <strong style="display:block;margin-bottom:0.4rem;">Seller Request Saved to Demo Owner’s Desk</strong>
+              <p style="margin:0 0 0.75rem;font-size:0.875rem;">Send this structured summary on WhatsApp to 6009507116 so Plot Vista Shillong can inspect and film a reel.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                ${button040HTML('Open WhatsApp 6009507116', waHref, 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition')}
+                <a class="pv-chip-btn" href="desk.html">View on Owner’s Desk</a>
+              </div>
+            </div>
+          `;
+        }
+      });
+    } else if (modeOrPropId === 'shortlist-compare') {
       const ids = window.PV_STORE.getShortlist();
       const props = ids.map((id) => window.PV_STORE.getPropertyById(id)).filter(Boolean);
       title.textContent = `Shortlist Compare (${props.length})`;
@@ -391,10 +580,10 @@ window.PV_UI = (() => {
       } else {
         const cols = props.map((p) => {
           const img = p.images?.[0];
-          const viewsTxt = p.views !== null && p.views !== undefined ? `${p.views.toLocaleString('en-IN')} views (8 Dec 2026)` : 'Photo post';
+          const viewsTxt = p.views !== null && p.views !== undefined ? `${p.views.toLocaleString('en-IN')} views (read on 8 Dec 2026)` : `Photo post (${p.viewsDate || 'read on 8 Dec 2026'})`;
           return `
             <div class="pv-compare-col">
-              ${img ? `<img src="${img.w480}" alt="${p.title}">` : `<div style="padding:1rem;background:var(--green-950);color:var(--sand-50);">Text-only Instagram notice</div>`}
+              ${img ? `<img src="${img.w480}" alt="${p.title}" decoding="async">` : `<div style="padding:1rem;background:var(--green-950);color:var(--sand-50);">No unobstructed photo</div>`}
               <h3 style="margin:0;font-size:1.05rem;">${p.title}</h3>
               <div><strong>Locality:</strong> ${p.locationRaw}</div>
               <div><strong>Price:</strong> ${p.priceDisplay}</div>
@@ -424,9 +613,9 @@ window.PV_UI = (() => {
       const saved = window.PV_STORE.isShortlisted(prop.id);
       const viewsTxt = prop.views !== null && prop.views !== undefined
         ? `${prop.views.toLocaleString('en-IN')} views on Instagram (read on ${prop.viewsDate || '8 Dec 2026'})`
-        : 'Photo post on @plotvista_shillong (read on 8 Dec 2026)';
+        : `Photo post on @plotvista_shillong (${prop.viewsDate || 'read on 8 Dec 2026'})`;
       body.innerHTML = `
-        ${img ? `<img src="${img.w960}" alt="${prop.title}" style="width:100%;aspect-ratio:3/2;object-fit:cover;">` : ''}
+        ${img ? `<img src="${img.w960}" alt="${prop.title}" style="width:100%;aspect-ratio:3/2;object-fit:cover;" decoding="async">` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
           ${formatStatusBadge(prop.status)}
           <span class="pv-badge">${prop.locality}</span>
@@ -455,6 +644,21 @@ window.PV_UI = (() => {
 
     backdrop.classList.add('is-open');
     backdrop.setAttribute('aria-hidden', 'false');
+    setBackgroundInert(true);
+    document.getElementById('pv-drawer-close')?.focus();
+  }
+
+  function openCustomDrawer(titleText, renderFn, triggerEl = null) {
+    const backdrop = document.getElementById('pv-drawer-backdrop');
+    const title = document.getElementById('pv-drawer-title');
+    const body = document.getElementById('pv-drawer-body');
+    if (!backdrop || !body) return;
+    lastTriggerEl = triggerEl || document.activeElement;
+    if (title) title.textContent = titleText || '';
+    if (renderFn) renderFn(body);
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    setBackgroundInert(true);
     document.getElementById('pv-drawer-close')?.focus();
   }
 
@@ -463,6 +667,7 @@ window.PV_UI = (() => {
     if (!backdrop) return;
     backdrop.classList.remove('is-open');
     backdrop.setAttribute('aria-hidden', 'true');
+    setBackgroundInert(false);
     if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
       lastTriggerEl.focus();
     }
@@ -500,8 +705,22 @@ window.PV_UI = (() => {
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.getElementById('pv-drawer-backdrop')?.classList.contains('is-open')) {
+      const backdrop = document.getElementById('pv-drawer-backdrop');
+      if (!backdrop?.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
         closeDrawer();
+      } else if (e.key === 'Tab') {
+        const focusables = [...backdrop.querySelectorAll('a[href], button:not([disabled]), input, select, textarea')];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -513,10 +732,13 @@ window.PV_UI = (() => {
     propertyWhatsAppUrl,
     sellWhatsAppUrl,
     mapsSearchUrl,
+    formatDualRateHelper,
     renderPropertyCard,
     injectChrome,
     openDrawer,
+    openCustomDrawer,
     closeDrawer,
+    setBackgroundInert,
     syncShortlistUI
   };
 })();

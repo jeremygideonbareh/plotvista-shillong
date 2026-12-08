@@ -45,11 +45,15 @@ def run_suite():
             page.on("pageerror", lambda e: page_errs.append(str(e)))
             page.on("response", lambda r: failed_reqs.append((r.status, r.url)) if r.status >= 400 and "favicon" not in r.url else None)
 
-            # A. Home & Loader + Refresh/Back partway down
+            # A. Home & Loader + FitWidth Hero H1 + Refresh/Back partway down
             page.goto(f"{BASE_URL}/index.html", wait_until="networkidle")
             page.wait_for_timeout(1800)
             hero_h1 = page.locator("h1").inner_text().strip().lower()
             assert "plot vista" in hero_h1, f"Unexpected H1: {hero_h1}"
+            h1_size = page.evaluate("() => parseFloat(getComputedStyle(document.querySelector('h1')).fontSize)")
+            assert h1_size >= 220, f"Hero H1 collapsed! Measured: {h1_size}px"
+            results["checks"]["hero_fit_width_h1_px"] = round(h1_size, 1)
+
             # Scroll partway down, refresh, verify revealed opacity > 0.9
             page.evaluate("window.scrollTo(0, document.body.scrollHeight * 0.52)")
             page.wait_for_timeout(700)
@@ -81,9 +85,16 @@ def run_suite():
             assert vis_back_ok, "Browser Back left a visible section transparent!"
             results["checks"]["home_refresh_back"] = "PASS"
 
-            # B. Properties: Search autocomplete, Filters, Sort, Ranking, Shortlist & Compare
-            page.goto(f"{BASE_URL}/properties.html", wait_until="networkidle")
-            page.wait_for_timeout(600)
+            # B. Properties: Search autocomplete, Filters, Sort (incl. locality), Ranking, Quick-sort link, Shortlist & Compare
+            page.goto(f"{BASE_URL}/index.html", wait_until="networkidle")
+            page.wait_for_timeout(500)
+            page.click('#pv-home-quick-sort a[href*="sort=locality"]')
+            page.wait_for_load_state("networkidle")
+            page.wait_for_timeout(500)
+            assert page.locator("#pv-sort-select").input_value() == "locality", "Quick-sort link did not hydrate sort=locality"
+
+            page.click("#pv-reset-filters")
+            page.wait_for_timeout(400)
             initial_txt = page.locator("#pv-results-count").inner_text()
             assert "34" in initial_txt, f"Expected 34 listings, got {initial_txt}"
 
@@ -126,7 +137,12 @@ def run_suite():
             page.click("#pv-drawer-close")
             results["checks"]["properties_search_filter_sort_ranking_compare"] = "PASS"
 
-            # C. Single Property: Cost slider + WhatsApp URL + Map + Reel
+            # C. Single Property: Cost slider (incl. banuin-3000) + WhatsApp URL + Copy link
+            page.goto(f"{BASE_URL}/property.html?id=banuin-3000", wait_until="networkidle")
+            page.wait_for_timeout(400)
+            banuin_max = int(page.locator("#pv-plot-sqft-range").get_attribute("max"))
+            assert banuin_max > 3000, f"Banuin slider locked at {banuin_max}"
+
             page.goto(f"{BASE_URL}/property.html?id=mawkasiang-10000", wait_until="networkidle")
             page.wait_for_timeout(500)
             slider = page.locator("#pv-plot-sqft-range")
@@ -137,8 +153,28 @@ def run_suite():
             after_total = page.locator("#pv-slider-total").inner_text()
             assert before_total != after_total and "1.20 Cr" in after_total, f"Slider calc unexpected: {before_total} -> {after_total}"
             wa_link = page.locator('main a[href*="wa.me/916009507116"]').first.get_attribute("href")
-            assert "Mawkasiang" in urllib.parse.unquote(wa_link), "WhatsApp link missing property name"
+            assert "Mawkasiang" in urllib.parse.unquote(wa_link) and "8,000" in urllib.parse.unquote(wa_link), "WhatsApp link missing live slider size"
             results["checks"]["property_slider_and_links"] = "PASS"
+
+            # C2. Request to sell your property drawer -> validation -> Desk seller lead + publish
+            page.goto(f"{BASE_URL}/index.html", wait_until="networkidle")
+            page.wait_for_timeout(400)
+            page.click('#pv-hero-cta [data-panel-trigger="sell-property"]')
+            page.wait_for_timeout(300)
+            page.fill("#pv-sell-name", "Bah Test Seller")
+            page.fill("#pv-sell-phone", "111")
+            page.fill("#pv-sell-locality", "Mawpat Near Church")
+            page.click('#pv-sell-drawer-form button[type="submit"]')
+            assert page.locator("#pv-sell-phone").get_attribute("aria-invalid") == "true", "Sell drawer did not reject invalid phone"
+            page.fill("#pv-sell-phone", "9863077665")
+            assert page.locator("#pv-sell-phone").get_attribute("aria-invalid") is None, "Sell phone aria-invalid did not clear"
+            page.fill("#pv-sell-area", "4500 sq ft")
+            page.fill("#pv-sell-price", "₹1,400 / sq ft")
+            page.click('#pv-sell-drawer-form button[type="submit"]')
+            page.wait_for_timeout(250)
+            assert page.locator('#pv-sell-result a[href*="wa.me/916009507116"]').count() == 1, "Sell WhatsApp CTA missing after submit"
+            page.click("#pv-drawer-close")
+            results["checks"]["sell_property_request_flow"] = "PASS"
 
             # D. Booking Validation (reject Sunday + bad phone, clear aria-invalid, repeat-phone merge)
             page.goto(f"{BASE_URL}/contact.html", wait_until="networkidle")

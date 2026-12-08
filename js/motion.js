@@ -32,7 +32,7 @@ window.PV_MOTION = (() => {
     }
   }
 
-  /* ─── Fit-width monumental typography (Mejuma [data-fit-width]) ─── */
+  /* ─── Fit-width monumental typography (CLS-safe proportional scaling) ─── */
   function initFitWidth() {
     const els = document.querySelectorAll('[data-fit-width]');
     if (!els.length) return;
@@ -42,11 +42,14 @@ window.PV_MOTION = (() => {
         if (!parent) return;
         const avail = parent.clientWidth;
         if (avail <= 0) return;
-        el.style.fontSize = '100px';
-        const measured = el.scrollWidth || el.getBoundingClientRect().width || 100;
+        const curFont = parseFloat(getComputedStyle(el).fontSize) || 100;
+        const curW = Math.max(20, el.getBoundingClientRect().width || el.scrollWidth || avail);
         const factor = el.dataset.fitFactor ? parseFloat(el.dataset.fitFactor) : 0.96;
-        const nextSize = Math.max(36, Math.floor((avail / measured) * 100 * factor));
-        el.style.fontSize = nextSize + 'px';
+        const maxCap = el.classList.contains('footer-wordmark') ? 260 : 440;
+        const nextSize = Math.min(maxCap, Math.max(32, Math.floor((avail / curW) * curFont * factor)));
+        if (Math.abs(nextSize - curFont) >= 4) {
+          el.style.fontSize = nextSize + 'px';
+        }
       });
     };
     fitAll();
@@ -66,6 +69,7 @@ window.PV_MOTION = (() => {
     };
     window.addEventListener('resize', onResize, { passive: true });
     cleanups.push(() => window.removeEventListener('resize', onResize));
+    return fitAll;
   }
 
   /* ─── Lenis Smooth Scroll (Desktop fine pointer only; native touch on phones) ─── */
@@ -95,16 +99,18 @@ window.PV_MOTION = (() => {
     }
   }
 
-  /* ─── Ensure Loader & Curtain exist before pageInitFn ─── */
+  /* ─── Ensure Loader & Curtain exist if missing from static HTML ─── */
   function ensureLoaderAndCurtain() {
     if (!document.getElementById('pv-loader')) {
-      const skip = sessionStorage.getItem('pv_loaded') === '1' || window.PV_STORE.isMotionOff();
+      const skip = document.documentElement.classList.contains('pv-skip-loader') ||
+                   sessionStorage.getItem('pv_loaded') === '1' ||
+                   window.PV_STORE.isMotionOff();
       document.body.insertAdjacentHTML('afterbegin', `
         <div id="pv-loader" class="page-loader ${skip ? 'is-hidden' : ''}" aria-hidden="true">
           <div class="page-loader__center">
             <svg class="page-loader__mark" viewBox="0 0 80 80" fill="none">
               <path class="parcel-path" d="M16 56 L26 20 L62 26 L56 62 Z" stroke="#f1f1f1" stroke-width="1.6"/>
-              <path class="parcel-path" d="M26 20 L56 62 M16 56 L62 26" stroke="#82886e" stroke-width="1" stroke-dasharray="4 4"/>
+              <path class="parcel-diag" d="M26 20 L56 62 M16 56 L62 26" stroke="#82886e" stroke-width="1" stroke-dasharray="4 4"/>
               <circle class="parcel-peg" cx="16" cy="56" r="3.5" fill="#ffca4f"/>
               <circle class="parcel-peg" cx="26" cy="20" r="3.5" fill="#ffca4f"/>
               <circle class="parcel-peg" cx="62" cy="26" r="3.5" fill="#ffca4f"/>
@@ -117,90 +123,107 @@ window.PV_MOTION = (() => {
         </div>
         <div id="pv-transition" class="p-transition" aria-hidden="true">plot vista shillong</div>
       `);
+    } else if (!document.getElementById('pv-transition')) {
+      document.body.insertAdjacentHTML('afterbegin', `<div id="pv-transition" class="p-transition" aria-hidden="true">plot vista shillong</div>`);
     }
   }
 
-  /* ─── Branded Page Loader (SVG survey plot stroke draw + CSS 30% creep + hard timeout) ─── */
-  function runLoader(onComplete) {
+  /* ─── Branded Page Loader (SVG survey plot stroke draw + CSS 30% creep + 2800ms timeout) ─── */
+  function runLoader(onExitStart, onComplete) {
     const loader = document.getElementById('pv-loader');
-    if (!loader || loader.classList.contains('is-hidden')) {
+    const skip = document.documentElement.classList.contains('pv-skip-loader') ||
+                 sessionStorage.getItem('pv_loaded') === '1' ||
+                 window.PV_STORE.isMotionOff();
+    if (!loader || skip || loader.classList.contains('is-hidden') || !window.gsap) {
+      if (loader) {
+        loader.classList.add('is-hidden');
+        loader.style.pointerEvents = 'none';
+      }
+      document.documentElement.classList.add('pv-skip-loader');
       sessionStorage.setItem('pv_loaded', '1');
-      if (onComplete) onComplete();
-      return;
-    }
-    const alreadyShown = sessionStorage.getItem('pv_loaded') === '1';
-    if (alreadyShown || window.PV_STORE.isMotionOff() || !window.gsap) {
-      loader.classList.add('is-hidden');
-      loader.style.pointerEvents = 'none';
-      sessionStorage.setItem('pv_loaded', '1');
+      if (onExitStart) onExitStart();
       if (onComplete) onComplete();
       return;
     }
 
     let finished = false;
+    let tl = null;
     const finish = () => {
       if (finished) return;
       finished = true;
+      clearTimeout(hardTimeout);
+      if (tl) tl.kill();
       sessionStorage.setItem('pv_loaded', '1');
       loader.style.pointerEvents = 'none';
+      if (onExitStart) onExitStart();
       gsap.to(loader, {
         yPercent: -100,
-        duration: 0.7,
+        duration: 0.65,
         ease: 'navEase',
         onComplete: () => {
+          document.documentElement.classList.add('pv-skip-loader');
           loader.classList.add('is-hidden');
           if (onComplete) onComplete();
         }
       });
     };
 
-    // Hard failsafe timeout guarantees page always opens
-    const hardTimeout = setTimeout(finish, 2600);
+    // Hard 2800ms failsafe timeout guarantees page always opens
+    const hardTimeout = setTimeout(finish, 2800);
 
     const bar = loader.querySelector('.page-loader__bar');
     const paths = loader.querySelectorAll('.parcel-path');
+    const diags = loader.querySelectorAll('.parcel-diag');
     const pegs = loader.querySelectorAll('.parcel-peg');
     const wordmark = loader.querySelector('.page-loader__wordmark');
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        clearTimeout(hardTimeout);
-        finish();
-      }
-    });
+    tl = gsap.timeline({ onComplete: finish });
 
     if (paths.length) {
-      tl.to(paths, { strokeDashoffset: 0, duration: 0.75, ease: 'power2.out', stagger: 0.08 });
+      tl.to(paths, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out' });
+    }
+    if (diags.length) {
+      tl.to(diags, { opacity: 0.9, duration: 0.35, ease: 'power1.out' }, '-=0.25');
     }
     if (pegs.length) {
-      tl.fromTo(pegs, { scale: 0, transformOrigin: 'center' }, { scale: 1, duration: 0.35, stagger: 0.06, ease: 'back.out(2)' }, '-=0.35');
+      tl.fromTo(pegs, { scale: 0, transformOrigin: 'center' }, { scale: 1, duration: 0.35, stagger: 0.05, ease: 'back.out(2)' }, '-=0.3');
     }
     if (wordmark) {
-      tl.fromTo(wordmark, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: 'navEase' }, '-=0.35');
+      tl.fromTo(wordmark, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: 'navEase' }, '-=0.3');
     }
     if (bar) {
-      tl.to(bar, { width: '100%', duration: 0.55, ease: 'power2.out' }, '-=0.4');
+      tl.to(bar, { width: '100%', duration: 0.5, ease: 'power2.out' }, '-=0.35');
     }
   }
 
-  /* ─── Page Transition Curtain (Barba-style #38352c wipe) ─── */
+  /* ─── Page Transition Curtain (Barba-style #38352c wipe in + wipe out on arrival) ─── */
   function initPageTransitions() {
     const curtain = document.getElementById('pv-transition');
     if (!curtain || !window.gsap) return;
+    let isTransitioning = false;
 
-    // Reset curtain cleanly on bfcache Back navigation
-    window.addEventListener('pageshow', () => {
+    if (sessionStorage.getItem('pv_transitioning') === '1' && !window.PV_STORE.isMotionOff()) {
+      sessionStorage.removeItem('pv_transitioning');
+      gsap.fromTo(curtain, { yPercent: 0 }, { yPercent: 105, duration: 0.5, ease: 'navEase', clearProps: 'transform' });
+    } else {
+      sessionStorage.removeItem('pv_transitioning');
       gsap.set(curtain, { yPercent: -105 });
+    }
+
+    // Reset curtain & menu cleanly on bfcache Back navigation
+    window.addEventListener('pageshow', () => {
+      isTransitioning = false;
+      gsap.set(curtain, { yPercent: -105 });
+      window.dispatchEvent(new CustomEvent('pv:force-close-menu'));
       revealVisibleImmediately();
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     });
 
     document.addEventListener('click', (e) => {
-      if (window.PV_STORE.isMotionOff()) return;
+      if (isTransitioning || window.PV_STORE.isMotionOff()) return;
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const a = e.target.closest('a[href]');
       if (!a) return;
-      // Skip same-page panels, modals, anchors, external, tel, mailto, download
       if (
         a.hasAttribute('data-panel-trigger') ||
         a.hasAttribute('data-modal-trigger') ||
@@ -222,9 +245,11 @@ window.PV_MOTION = (() => {
       if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
 
       e.preventDefault();
+      isTransitioning = true;
+      sessionStorage.setItem('pv_transitioning', '1');
       gsap.fromTo(curtain, { yPercent: -105 }, {
         yPercent: 0,
-        duration: 0.45,
+        duration: 0.42,
         ease: 'navEase',
         onComplete: () => {
           window.location.href = dest.href;
@@ -255,6 +280,45 @@ window.PV_MOTION = (() => {
     });
   }
 
+  function playHeroAndStats() {
+    if (window.PV_STORE.isMotionOff() || !window.gsap) return;
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const heroH1 = document.querySelector('.hero-section h1');
+    if (heroH1) {
+      gsap.fromTo(heroH1, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85, ease: 'navEase', clearProps: 'transform' });
+    }
+    document.querySelectorAll('.hero-section [data-stagger-text]').forEach((el) => {
+      if (window.SplitText && !isCoarse) {
+        try {
+          const split = SplitText.create(el, { type: 'words' });
+          gsap.fromTo(split.words,
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.75, stagger: 0.045, ease: 'navEase' }
+          );
+        } catch {
+          gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55 });
+        }
+      } else {
+        gsap.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.55, ease: 'navEase' });
+      }
+    });
+
+    document.querySelectorAll('.hero-section [data-count-to]').forEach((el) => {
+      const target = parseInt(el.dataset.countTo, 10);
+      if (isNaN(target)) return;
+      const suffix = el.dataset.countSuffix || '';
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target,
+        duration: 1.05,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = Math.round(obj.val).toLocaleString('en-IN') + suffix;
+        }
+      });
+    });
+  }
+
   function initScrollReveals() {
     if (window.PV_STORE.isMotionOff() || !window.gsap || !window.ScrollTrigger) {
       document.querySelectorAll('[data-reveal]').forEach((el) => {
@@ -265,19 +329,21 @@ window.PV_MOTION = (() => {
       return;
     }
 
-    // Hero SplitText stagger (on fine pointers / non-coarse so mobile stays ultra-snappy)
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+
+    // Non-hero SplitText reveals
     document.querySelectorAll('[data-stagger-text]').forEach((el) => {
+      if (el.closest('.hero-section')) return;
       if (window.SplitText && !isCoarse) {
         try {
           const split = SplitText.create(el, { type: 'words' });
           gsap.fromTo(split.words,
-            { opacity: 0, y: 26 },
+            { opacity: 0, y: 24 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.85,
-              stagger: 0.06,
+              duration: 0.8,
+              stagger: 0.055,
               ease: 'navEase',
               scrollTrigger: {
                 trigger: el,
@@ -299,8 +365,8 @@ window.PV_MOTION = (() => {
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
-          delay: (idx % 3) * 0.05,
+          duration: 0.78,
+          delay: (idx % 3) * 0.04,
           ease: 'navEase',
           scrollTrigger: {
             trigger: el,
@@ -321,23 +387,40 @@ window.PV_MOTION = (() => {
       });
     });
 
-    // Subtle hero & editorial image parallax (compositor transform only)
-    document.querySelectorAll('[data-parallax-y]').forEach((el) => {
-      const dist = parseFloat(el.dataset.parallaxY || '40');
-      gsap.to(el, {
-        y: dist,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: el.parentElement || el,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true
+    // Parallax only on desktop fine pointer (avoids mobile 4x-CPU touch scrub hitches)
+    if (!isCoarse) {
+      document.querySelectorAll('[data-parallax-y]').forEach((el) => {
+        const dist = parseFloat(el.dataset.parallaxY || '40');
+        const inHero = Boolean(el.closest('.hero-section'));
+        if (inHero) {
+          gsap.fromTo(el, { y: 0 }, {
+            y: dist,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement || el,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true
+            }
+          });
+        } else {
+          gsap.fromTo(el, { y: -dist / 2 }, {
+            y: dist / 2,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement || el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true
+            }
+          });
         }
       });
-    });
+    }
 
-    // Real odometer counters
+    // Non-hero odometer counters
     document.querySelectorAll('[data-count-to]').forEach((el) => {
+      if (el.closest('.hero-section')) return;
       const target = parseInt(el.dataset.countTo, 10);
       if (isNaN(target)) return;
       const suffix = el.dataset.countSuffix || '';
@@ -363,29 +446,31 @@ window.PV_MOTION = (() => {
     revealVisibleImmediately();
   }
 
-  /* ─── Scroll-Direction Marquee (Mejuma Sec 2 & 6) ─── */
+  /* ─── Scroll-Direction Marquee (Mejuma Sec 2 & 6 — working -1/+1 reversal + velocity scrub) ─── */
   function initMarquees() {
     if (window.PV_STORE.isMotionOff() || !window.gsap) return;
     document.querySelectorAll('[data-marquee]').forEach((wrap) => {
       const track = wrap.querySelector('.marquee-track');
       if (!track) return;
-      let dir = -1;
+      let dir = 1;
       const tween = gsap.to(track, {
         xPercent: -50,
         repeat: -1,
         duration: 24,
         ease: 'none'
       });
+      tween.totalTime(240);
       if (window.ScrollTrigger) {
         ScrollTrigger.create({
           trigger: wrap,
           start: '0% 100%',
           end: '100% 0%',
           onUpdate: (self) => {
-            const nextDir = self.direction === 1 ? -1 : 1;
-            if (nextDir !== dir) {
+            const nextDir = self.direction === 1 ? 1 : -1;
+            const boost = Math.min(2.2, 1 + Math.abs(self.getVelocity()) / 1200);
+            if (nextDir !== dir || boost > 1.08) {
               dir = nextDir;
-              tween.timeScale(dir);
+              gsap.to(tween, { timeScale: dir * boost, duration: 0.25, overwrite: 'auto' });
             }
           }
         });
@@ -393,13 +478,14 @@ window.PV_MOTION = (() => {
     });
   }
 
-  /* ─── Preview Follower (Stacked Image Layers — Zero Blank Gaps) ─── */
+  /* ─── Preview Follower (Stacked Image Layers — GSAP owns centering & mouse tracking) ─── */
   function initPreviewFollower() {
     const follower = document.getElementById('pv-preview-follower');
     const items = document.querySelectorAll('[data-follower-item]');
     if (!follower || !items.length || window.PV_STORE.isMotionOff() || !window.gsap) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
+    gsap.set(follower, { xPercent: -50, yPercent: -50 });
     const stack = follower.querySelector('.preview-follower__visual-stack');
     const labelEl = follower.querySelector('.preview-follower__label');
     const xTo = gsap.quickTo(follower, 'x', { duration: 0.35, ease: 'power3' });
@@ -433,7 +519,6 @@ window.PV_MOTION = (() => {
           duration: 0.35,
           ease: 'power2.out',
           onComplete: () => {
-            // Keep only top 2 layers so fast hovers never flicker blank
             while (stack.children.length > 2) {
               stack.removeChild(stack.firstElementChild);
             }
@@ -443,7 +528,7 @@ window.PV_MOTION = (() => {
     });
   }
 
-  /* ─── Desktop Custom Cursor Label + Subtle Magnetic .button-040 ─── */
+  /* ─── Desktop Custom Cursor Label + Delegated Magnetic .button-040 ─── */
   function initDesktopMicroInteractions() {
     if (window.PV_STORE.isMotionOff() || !window.gsap) return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -454,37 +539,42 @@ window.PV_MOTION = (() => {
       cursor.id = 'pv-cursor';
       cursor.className = 'pv-cursor';
       cursor.setAttribute('aria-hidden', 'true');
+      cursor.innerHTML = `<span class="pv-cursor__pill"></span>`;
       document.body.appendChild(cursor);
     }
+    const pillEl = cursor.querySelector('.pv-cursor__pill');
+    gsap.set(cursor, { xPercent: -50, yPercent: -140 });
 
     const cx = gsap.quickTo(cursor, 'x', { duration: 0.2, ease: 'power3' });
     const cy = gsap.quickTo(cursor, 'y', { duration: 0.2, ease: 'power3' });
+    let activeMagBtn = null;
+
     const onMove = (e) => {
       cx(e.clientX);
       cy(e.clientY);
       const target = e.target.closest('[data-cursor-label]');
-      if (target) {
-        cursor.textContent = target.dataset.cursorLabel;
+      if (target && pillEl) {
+        pillEl.textContent = target.dataset.cursorLabel;
         cursor.classList.add('is-visible');
       } else {
         cursor.classList.remove('is-visible');
       }
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    cleanups.push(() => window.removeEventListener('mousemove', onMove));
 
-    // Subtle magnetic pull on .button-040
-    document.querySelectorAll('.button-040').forEach((btn) => {
-      btn.addEventListener('mousemove', (e) => {
+      const btn = e.target.closest('.button-040');
+      if (activeMagBtn && activeMagBtn !== btn) {
+        gsap.to(activeMagBtn, { x: 0, y: 0, duration: 0.45, ease: 'navEase', overwrite: 'auto' });
+        activeMagBtn = null;
+      }
+      if (btn) {
+        activeMagBtn = btn;
         const r = btn.getBoundingClientRect();
         const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
         const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
-        gsap.to(btn, { x: dx, y: dy, duration: 0.3, ease: 'power2.out' });
-      });
-      btn.addEventListener('mouseleave', () => {
-        gsap.to(btn, { x: 0, y: 0, duration: 0.45, ease: 'navEase' });
-      });
-    });
+        gsap.to(btn, { x: dx, y: dy, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+      }
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    cleanups.push(() => window.removeEventListener('mousemove', onMove));
   }
 
   /* ─── Animated GSAP Flip Reflow Helper (for Properties filters) ─── */
@@ -509,27 +599,55 @@ window.PV_MOTION = (() => {
       stagger: 0.02,
       absolute: false,
       onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.38, ease: 'power2.out' }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.96, duration: 0.25 })
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.96, duration: 0.25 }),
+      onComplete: () => {
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
     });
   }
 
   function initAll(pageInitFn) {
-    document.documentElement.classList.toggle('motion-off', window.PV_STORE.isMotionOff());
+    const off = window.PV_STORE.isMotionOff();
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    document.documentElement.classList.toggle('motion-off', off);
+    document.querySelectorAll('video[data-ambient-video]').forEach((v) => {
+      if (off || isCoarse) {
+        v.pause();
+        if (isCoarse) {
+          v.querySelectorAll('source').forEach((s) => s.remove());
+          v.load();
+        }
+      } else {
+        v.play().catch(() => {});
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) v.play().catch(() => {});
+              else v.pause();
+            });
+          }, { threshold: 0.05 });
+          io.observe(v);
+        }
+      }
+    });
     registerPlugins();
     ensureLoaderAndCurtain();
     if (pageInitFn) pageInitFn();
     initPageTransitions();
     initFitWidth();
-    runLoader(() => {
-      initSmoothScroll();
-      requestAnimationFrame(() => {
-        initScrollReveals();
-        initMarquees();
-        initPreviewFollower();
-        initDesktopMicroInteractions();
-        if (window.ScrollTrigger) ScrollTrigger.refresh();
-      });
-    });
+    initScrollReveals();
+    initMarquees();
+    initPreviewFollower();
+    initDesktopMicroInteractions();
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    runLoader(
+      () => {
+        playHeroAndStats();
+      },
+      () => {
+        initSmoothScroll();
+      }
+    );
   }
 
   return {

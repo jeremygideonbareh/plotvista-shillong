@@ -15,7 +15,7 @@
   --bg-card: var(--sand-100);
   --bg-taupe: var(--sand-300);
   --ink-primary: var(--green-950);
-  --ink-muted: var(--green-600);
+  --ink-muted: #565a47;
   --ink-inverse: var(--sand-50);
   --border-hairline: rgba(56, 53, 44, 0.2);
 

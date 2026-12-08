@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f1f1f1">
   <title>Contact &amp; Book a Site Visit — Plot Vista Shillong</title>
   <meta name="description" content="Call or WhatsApp Plot Vista Shillong on 6009507116, book a site visit (Monday–Saturday), or list your Shillong property for sale or rent.">
+  <script>try{if(sessionStorage.getItem('pv_loaded')==='1')document.documentElement.classList.add('pv-skip-loader');if(localStorage.getItem('pv_motion_off')==='1')document.documentElement.classList.add('motion-off','pv-skip-loader');}catch(e){}</script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
   <link rel="stylesheet" href="vendor/lenis/lenis.css">
@@ -25,14 +26,16 @@
   <script src="js/contact.js" defer></script>
 </head>
 <body>
+  <a class="sr-only" href="#main-content">Skip to main content</a>
   <div id="pv-nav-mount"></div>
 
-  <main>
+  <main id="main-content">
     <section class="subpage-hero padding-global">
       <div class="container-large">
-        <div class="intro-media" style="aspect-ratio:21/7;margin-bottom:2rem;">
+        <div class="intro-media" style="aspect-ratio:21/7;margin-bottom:0.5rem;">
           <img src="assets/editorial/hero-khasi-hills-1440.webp" alt="Illustrative 2D Khasi Hills pine ridge panorama" width="1440" height="900">
         </div>
+        <p class="intro-media__caption" style="margin-bottom:1.5rem;">Illustrative 2D Khasi Hills artwork — actual site photos appear inside each listing.</p>
         <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.97">Get in touch</h1>
       </div>
     </section>
@@ -58,11 +61,12 @@
             <p style="margin:0;font-size:0.875rem;color:var(--ink-muted);">Available across the next 3 weeks (Monday–Saturday; Sundays closed). This is a request that the agent will confirm.</p>
           </div>
 
-          <div class="pv-field">
-            <label>1. Pick one or more properties</label>
-            <div class="visit-prop-list" id="pv-visit-props"></div>
+          <fieldset class="pv-field" style="border:0;padding:0;margin:0;">
+            <legend style="font-size:0.875rem;font-weight:500;margin-bottom:0.4rem;">1. Pick one or more properties</legend>
+            <input id="pv-visit-prop-filter" type="search" class="pv-input" style="margin-bottom:0.5rem;padding:0.55rem 0.8rem;" placeholder="Filter property checklist by location or title...">
+            <div class="visit-prop-list" id="pv-visit-props" aria-describedby="pv-visit-props-error"></div>
             <div class="pv-error-msg" id="pv-visit-props-error" role="alert"></div>
-          </div>
+          </fieldset>
 
           <div class="pv-field">
             <label for="pv-visit-date-input">2. Pick a visit day (next 21 days, no Sundays)</label>
@@ -78,14 +82,14 @@
             </div>
             <div class="pv-field">
               <label for="pv-visit-phone">4. 10-digit Indian mobile</label>
-              <input id="pv-visit-phone" type="tel" inputmode="numeric" maxlength="13" class="pv-input" placeholder="e.g. 9863012345" required>
+              <input id="pv-visit-phone" type="tel" inputmode="numeric" maxlength="20" class="pv-input" placeholder="e.g. 9863012345" aria-describedby="pv-visit-phone-error" required>
               <div class="pv-error-msg" id="pv-visit-phone-error" role="alert"></div>
             </div>
           </div>
 
           <div class="pv-field">
             <label for="pv-visit-name">5. Your full name</label>
-            <input id="pv-visit-name" type="text" class="pv-input" placeholder="Enter your name" required>
+            <input id="pv-visit-name" type="text" class="pv-input" placeholder="Enter your name" aria-describedby="pv-visit-name-error" required>
             <div class="pv-error-msg" id="pv-visit-name-error" role="alert"></div>
           </div>
 
@@ -96,7 +100,10 @@
 
           <button type="submit" class="button-040 is--dark" style="align-self:flex-start;">
             <span class="button-040__text-wrap"><span class="button-040__text-inner">Request visit via WhatsApp</span></span>
-            <span class="button-040__icon-wrap"><svg class="button-040__icon" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="button-040__icon-wrap">
+              <svg class="button-040__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="button-040__icon is-duplicate" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
           </button>
 
           <div id="pv-visit-result" style="display:none;"></div>

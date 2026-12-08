@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f1f1f1">
   <title>About — Plot Vista Shillong</title>
   <meta name="description" content="About Plot Vista Shillong: helping buyers and sellers connect over residential plots, houses, and rentals across Shillong and New Shillong.">
+  <script>try{if(sessionStorage.getItem('pv_loaded')==='1')document.documentElement.classList.add('pv-skip-loader');if(localStorage.getItem('pv_motion_off')==='1')document.documentElement.classList.add('motion-off','pv-skip-loader');}catch(e){}</script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
   <link rel="stylesheet" href="vendor/lenis/lenis.css">
@@ -28,15 +29,16 @@
         window.PV_UI.injectChrome({ overHero: false, active: 'about' });
         document.getElementById('pv-about-ctas').innerHTML =
           window.PV_UI.button040HTML('Browse properties', 'properties.html', 'is--dark') +
-          window.PV_UI.button040HTML('Sell your property', window.PV_UI.sellWhatsAppUrl(), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition');
+          window.PV_UI.button040HTML('Request to sell your property', null, 'is--yellow', 'data-panel-trigger="sell-property"');
       });
     });
   </script>
 </head>
 <body>
+  <a class="sr-only" href="#main-content">Skip to main content</a>
   <div id="pv-nav-mount"></div>
 
-  <main>
+  <main id="main-content">
     <section class="subpage-hero padding-global">
       <div class="container-large">
         <span class="eyebrow">Shillong, Meghalaya</span>

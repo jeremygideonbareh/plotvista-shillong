@@ -13,7 +13,7 @@
     if (slides.length <= 1) return;
 
     let current = 0;
-    // Limit visible thumbs to 5, mark 5th with +X badge
+    let activeTl = null;
     if (thumbs.length > 5) {
       thumbs.forEach((t, idx) => {
         if (idx > 4) t.classList.add('is--hidden');
@@ -27,6 +27,10 @@
     function goTo(nextIdx) {
       const target = (nextIdx + slides.length) % slides.length;
       if (target === current) return;
+      if (activeTl) {
+        activeTl.progress(1).kill();
+        activeTl = null;
+      }
       const prevEl = slides[current];
       const nextEl = slides[target];
       const dir = target > current ? 1 : -1;
@@ -35,18 +39,24 @@
       thumbs.forEach((t, i) => t.classList.toggle('is-active', i === current));
 
       if (window.gsap && !window.PV_STORE.isMotionOff()) {
+        const nextParallax = nextEl.querySelector('.img-slider__parallax');
         gsap.set(nextEl, { opacity: 1, xPercent: dir * 100, zIndex: 3 });
         gsap.set(prevEl, { zIndex: 2 });
-        const tl = gsap.timeline({
+        activeTl = gsap.timeline({
           onComplete: () => {
             prevEl.classList.remove('is-active');
             nextEl.classList.add('is-active');
             gsap.set(prevEl, { opacity: 0, xPercent: 0, zIndex: '' });
             gsap.set(nextEl, { xPercent: 0, zIndex: '' });
+            if (nextParallax) gsap.set(nextParallax, { xPercent: 0 });
+            activeTl = null;
           }
         });
-        tl.to(nextEl, { xPercent: 0, duration: 0.72, ease: 'slideshow-wipe' }, 0)
+        activeTl.to(nextEl, { xPercent: 0, duration: 0.72, ease: 'slideshow-wipe' }, 0)
           .to(prevEl, { xPercent: dir * -25, duration: 0.72, ease: 'slideshow-wipe' }, 0);
+        if (nextParallax) {
+          activeTl.fromTo(nextParallax, { xPercent: dir * -12 }, { xPercent: 0, duration: 0.72, ease: 'slideshow-wipe' }, 0);
+        }
       } else {
         prevEl.classList.remove('is-active');
         nextEl.classList.add('is-active');
@@ -57,7 +67,6 @@
     sliderRoot.querySelector('[data-slide-next]')?.addEventListener('click', () => goTo(current + 1));
     thumbs.forEach((t, idx) => t.addEventListener('click', () => goTo(idx)));
 
-    // Time-based pointer swipe (zeroes momentum if pointer stayed still >80ms before release)
     let startX = 0;
     let lastX = 0;
     let lastMoveTime = 0;
@@ -67,6 +76,7 @@
       dragging = true;
       startX = lastX = e.clientX;
       lastMoveTime = performance.now();
+      try { track.setPointerCapture(e.pointerId); } catch {}
     });
     track.addEventListener('pointermove', (e) => {
       if (!dragging) return;
@@ -96,15 +106,17 @@
     const prop = (id && window.PV_STORE.getPropertyById(id)) || all[0];
     if (!prop) return;
 
+    window.PV_STORE.addRecentlyViewed(prop.id);
     document.title = `${prop.title} — Plot Vista Shillong`;
 
     const mount = document.getElementById('pv-property-detail-mount');
     if (mount) {
       const saved = window.PV_STORE.isShortlisted(prop.id);
       const imgs = prop.images || [];
+      const dualHelper = window.PV_UI.formatDualRateHelper(prop);
       const viewsStr = prop.views !== null && prop.views !== undefined
         ? `${Number(prop.views).toLocaleString('en-IN')} views on Instagram (read on ${prop.viewsDate || '8 Dec 2026'})`
-        : 'Photo listing on @plotvista_shillong (read on 8 Dec 2026)';
+        : `Photo listing on @plotvista_shillong (${prop.viewsDate || 'read on 8 Dec 2026'})`;
 
       const sliderHTML = imgs.length ? `
         <div class="img-slider" id="pv-prop-slider">
@@ -112,7 +124,7 @@
             ${imgs.map((im, i) => `
               <div class="img-slider__slide ${i === 0 ? 'is-active' : ''}">
                 <div class="img-slider__parallax">
-                  <img src="${im.w960}" srcset="${im.w480} 480w, ${im.w960} 960w" sizes="100vw" alt="${prop.title} frame ${i + 1}">
+                  <img src="${im.w960}" srcset="${im.w480} 480w, ${im.w960} 960w" sizes="(max-width: 991px) 100vw, 1020px" alt="${prop.title} frame ${i + 1}" decoding="async">
                 </div>
               </div>
             `).join('')}
@@ -122,7 +134,7 @@
               <div class="img-slider__nav">
                 ${imgs.map((im, i) => `
                   <button type="button" class="img-slider__thumb ${i === 0 ? 'is-active' : ''}" aria-label="View photo ${i + 1}">
-                    <img src="${im.w480}" alt="">
+                    <img src="${im.w480}" alt="" decoding="async">
                   </button>
                 `).join('')}
               </div>
@@ -143,7 +155,22 @@
 
       const showSlider = prop.soldInPlots && prop.areaSqft && (prop.ratePerSqftINR || prop.rateRangeINR);
       const minSqft = prop.minPlotSqft || Math.min(3000, prop.areaSqft);
-      const stepSqft = prop.areaSqft >= 40000 ? 1000 : 100;
+      const maxSliderSqft = prop.maxEstimateSqft || Math.max(prop.areaSqft, minSqft + 3000);
+      const stepSqft = maxSliderSqft >= 40000 ? 1000 : 100;
+
+      const subParcelsHTML = (prop.subParcels && prop.subParcels.length) ? `
+        <div style="background:var(--sand-100);padding:1.5rem;">
+          <h3 style="margin:0 0 0.75rem;font-family:var(--font-serif);font-size:1.5rem;font-weight:400;">All Parcels Shown in This Reel</h3>
+          <div style="display:grid;gap:0.65rem;font-size:0.9375rem;">
+            ${prop.subParcels.map((sp) => `
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border-hairline);">
+                <strong>${sp.label}</strong>
+                <span>${sp.areaSqft.toLocaleString('en-IN')} sq ft · ₹${sp.ratePerSqftINR}/sq ft (<strong>${formatINR(sp.totalPriceINR)}</strong>)</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
 
       mount.innerHTML = `
         <section class="property-hero-head padding-global">
@@ -163,12 +190,14 @@
               <div style="text-align:right;">
                 <div style="font-size:0.8125rem;color:var(--ink-muted);">Listed price</div>
                 <div class="heading-lead-48" style="font-size:clamp(1.75rem,3vw,2.75rem);">${prop.priceDisplay}</div>
+                ${dualHelper ? `<div style="font-size:0.875rem;color:var(--ink-muted);">${dualHelper}</div>` : ''}
               </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;">
-              ${window.PV_UI.button040HTML('WhatsApp about this property', window.PV_UI.propertyWhatsAppUrl(prop), 'is--yellow', 'target="_blank" rel="noopener noreferrer" data-no-transition')}
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.25rem;align-items:center;">
+              ${window.PV_UI.button040HTML('WhatsApp about this property', window.PV_UI.propertyWhatsAppUrl(prop), 'is--yellow', 'id="pv-prop-wa-btn" target="_blank" rel="noopener noreferrer" data-no-transition')}
               ${window.PV_UI.button040HTML('Book a site visit', `contact.html?props=${encodeURIComponent(prop.id)}#book-visit`, 'is--dark')}
               <button type="button" class="pv-chip-btn" data-shortlist-toggle="${prop.id}" aria-pressed="${saved ? 'true' : 'false'}">${saved ? 'Saved in shortlist' : 'Save to shortlist'}</button>
+              <button type="button" class="pv-chip-btn" id="pv-copy-link-btn">Copy link</button>
             </div>
           </div>
         </section>
@@ -186,6 +215,7 @@
                 <h2 class="heading-lead-48" style="font-size:2.25rem;margin-bottom:0.75rem;">Property Overview</h2>
                 <p class="text-body-18">${prop.englishNotes}</p>
               </div>
+              ${subParcelsHTML}
               ${prop.khasiNotes ? `
                 <div style="background:var(--sand-100);padding:1.25rem;border-left:3px solid var(--green-950);">
                   <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:0.35rem;">Original Khasi Poster Text</div>
@@ -196,13 +226,13 @@
                 <div class="plot-slider-box" id="pv-cost-slider-box">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;">
                     <h3 style="margin:0;font-family:var(--font-serif);font-size:1.75rem;font-weight:400;">Plot Size &amp; Cost Estimator</h3>
-                    <span style="font-size:0.8125rem;color:var(--ink-muted);">Sold in smaller plots</span>
+                    <span style="font-size:0.8125rem;color:var(--ink-muted);">${prop.maxEstimateSqft ? '3,000+ sq ft illustrative estimate' : 'Sold in smaller plots'}</span>
                   </div>
                   <label for="pv-plot-sqft-range" style="font-size:0.9375rem;">
                     Selected plot size: <strong id="pv-slider-sqft-val">${minSqft.toLocaleString('en-IN')} sq ft</strong>
-                    <span style="color:var(--ink-muted);">(min ${minSqft.toLocaleString('en-IN')} — max ${prop.areaSqft.toLocaleString('en-IN')} sq ft)</span>
+                    <span style="color:var(--ink-muted);">(min ${minSqft.toLocaleString('en-IN')} — max ${maxSliderSqft.toLocaleString('en-IN')} sq ft)</span>
                   </label>
-                  <input id="pv-plot-sqft-range" type="range" min="${minSqft}" max="${prop.areaSqft}" step="${stepSqft}" value="${minSqft}">
+                  <input id="pv-plot-sqft-range" type="range" min="${minSqft}" max="${maxSliderSqft}" step="${stepSqft}" value="${minSqft}">
                   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem;padding-top:0.5rem;border-top:1px solid var(--border-hairline);">
                     <span style="font-size:0.875rem;color:var(--ink-muted);" id="pv-slider-formula"></span>
                     <strong class="heading-lead-48" style="font-size:1.75rem;" id="pv-slider-total"></strong>
@@ -237,26 +267,46 @@
         </section>
       `;
 
+      const copyBtn = document.getElementById('pv-copy-link-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = 'Link copied';
+          } catch {
+            copyBtn.textContent = 'Copy URL from bar';
+          }
+          setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 2000);
+        });
+      }
+
       const sliderRoot = document.getElementById('pv-prop-slider');
       if (sliderRoot) initSlideshow(sliderRoot);
 
-      // Wire Plot Cost Calculator Slider
+      // Wire Plot Cost Calculator Slider + sync selected sq ft into WhatsApp link
       const rangeInput = document.getElementById('pv-plot-sqft-range');
       if (rangeInput) {
         const sqftVal = document.getElementById('pv-slider-sqft-val');
         const formulaEl = document.getElementById('pv-slider-formula');
         const totalEl = document.getElementById('pv-slider-total');
+        const waBtn = document.getElementById('pv-prop-wa-btn');
         const updateCalc = () => {
           const sq = Number(rangeInput.value);
           sqftVal.textContent = `${sq.toLocaleString('en-IN')} sq ft`;
+          let estText = '';
           if (prop.rateRangeINR) {
             const [rMin, rMax] = prop.rateRangeINR;
             formulaEl.textContent = `${sq.toLocaleString('en-IN')} sq ft × ₹${rMin}–₹${rMax} / sq ft`;
-            totalEl.textContent = `${formatINR(sq * rMin)} – ${formatINR(sq * rMax)}`;
+            estText = `${formatINR(sq * rMin)} – ${formatINR(sq * rMax)}`;
           } else {
             const r = prop.ratePerSqftINR;
             formulaEl.textContent = `${sq.toLocaleString('en-IN')} sq ft × ₹${r.toLocaleString('en-IN')} / sq ft`;
-            totalEl.textContent = formatINR(sq * r);
+            estText = formatINR(sq * r);
+          }
+          totalEl.textContent = estText;
+          if (waBtn) {
+            const msg = `Hi Plot Vista Shillong, I am interested in "${prop.title}" (${prop.locationRaw}) — roughly ${sq.toLocaleString('en-IN')} sq ft (estimated ~${estText}). Could you confirm plot availability and site visit timings?`;
+            waBtn.href = `${window.PV_DATA.agency.whatsappBase}?text=${encodeURIComponent(msg)}`;
           }
         };
         rangeInput.addEventListener('input', updateCalc);

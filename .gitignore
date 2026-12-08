@@ -5,4 +5,5 @@ scripts/
 tests/__pycache__/
 *.webm
 *.mp4
+!assets/editorial/*.mp4
 *.log
