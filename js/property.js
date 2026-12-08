@@ -134,7 +134,7 @@
               <div class="img-slider__nav">
                 ${imgs.map((im, i) => `
                   <button type="button" class="img-slider__thumb ${i === 0 ? 'is-active' : ''}" aria-label="View photo ${i + 1}">
-                    <img src="${im.w480}" alt="" decoding="async">
+                    <img src="${im.w480}" alt="" loading="lazy" decoding="async" width="480" height="320">
                   </button>
                 `).join('')}
               </div>

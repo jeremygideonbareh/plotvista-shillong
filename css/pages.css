@@ -131,7 +131,7 @@ html.motion-off .hero-section__bg video {
 
 /* ─── Sec 1: Editorial Intro (Mejuma 737px 2-column split) ─── */
 .intro-section {
-  padding: 6.5rem 0;
+  padding-top: 6.5rem; padding-bottom: 6.5rem;
 }
 
 .intro-grid {
@@ -163,7 +163,7 @@ html.motion-off .hero-section__bg video {
 
 @media screen and (max-width: 991px) {
   .intro-section {
-    padding: 4rem 0;
+    padding-top: 4rem; padding-bottom: 4rem;
   }
   .intro-grid {
     grid-template-columns: 1fr;
@@ -195,7 +195,7 @@ html.motion-off .hero-section__bg video {
 
 /* ─── Sec 3: Selected Properties Grid + Yellow Banner ─── */
 .selected-section {
-  padding: 2rem 0 5rem;
+  padding-top: 2rem; padding-bottom: 5rem;
 }
 
 .selected-grid {
@@ -237,7 +237,7 @@ html.motion-off .hero-section__bg video {
 /* ─── Sec 4: --sand-300 Process Preview ─── */
 .process-preview-section {
   background-color: var(--sand-300);
-  padding: 6.5rem 0;
+  padding-top: 6.5rem; padding-bottom: 6.5rem;
 }
 
 .process-preview__head {
@@ -249,13 +249,13 @@ html.motion-off .hero-section__bg video {
 }
 
 @media screen and (max-width: 991px) {
-  .process-preview-section { padding: 4.5rem 0; }
+  .process-preview-section { padding-top: 4.5rem; padding-bottom: 4.5rem; }
   .process-preview__head { grid-template-columns: 1fr; }
 }
 
 /* ─── Sec 5: Contrast Statement + Swiper Corridor Carousel ─── */
 .contrast-section {
-  padding: 5.5rem 0;
+  padding-top: 5.5rem; padding-bottom: 5.5rem;
 }
 
 .contrast-section__top {

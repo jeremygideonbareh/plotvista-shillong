@@ -90,7 +90,7 @@
 
       if (window.Swiper) {
         const motionOff = window.PV_STORE.isMotionOff();
-        new Swiper('.corridor-swiper', {
+        const corridorSwiper = new Swiper('.corridor-swiper', {
           slidesPerView: 1.15,
           spaceBetween: 16,
           grabCursor: true,
@@ -106,6 +106,16 @@
             992: { slidesPerView: 4, spaceBetween: 24 }
           }
         });
+        // Autoplay only while the carousel is on screen (saves frames and battery on phones)
+        if (!motionOff && corridorSwiper.autoplay && 'IntersectionObserver' in window) {
+          corridorSwiper.autoplay.stop();
+          new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) corridorSwiper.autoplay.start();
+              else corridorSwiper.autoplay.stop();
+            });
+          }, { threshold: 0.1 }).observe(corridorSwiper.el);
+        }
       }
     }
 

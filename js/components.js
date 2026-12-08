@@ -72,7 +72,7 @@ window.PV_UI = (() => {
           </button>
           <a href="property.html?id=${encodeURIComponent(prop.slug)}" aria-label="Open ${prop.title}">
             ${hasImg
-              ? `<img src="${firstImg.w480}" srcset="${firstImg.w480} 480w, ${firstImg.w960} 960w" sizes="(max-width: 767px) 100vw, 50vw" alt="${prop.title} in ${prop.locationRaw}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" width="960" height="640">`
+              ? `<img src="${firstImg.w480}" srcset="${firstImg.w480} 480w, ${firstImg.w960} 960w" sizes="(max-width: 991px) 100vw, 50vw" alt="${prop.title} in ${prop.locationRaw}" loading="${index < 2 ? 'eager' : 'lazy'}" decoding="async" width="960" height="640">`
               : `<div class="property-card__no-photo">
                   <span class="eyebrow" style="color:var(--sand-300)">No unobstructed photo</span>
                   <div>
@@ -583,7 +583,7 @@ window.PV_UI = (() => {
           const viewsTxt = p.views !== null && p.views !== undefined ? `${p.views.toLocaleString('en-IN')} views (read on 8 Dec 2026)` : `Photo post (${p.viewsDate || 'read on 8 Dec 2026'})`;
           return `
             <div class="pv-compare-col">
-              ${img ? `<img src="${img.w480}" alt="${p.title}" decoding="async">` : `<div style="padding:1rem;background:var(--green-950);color:var(--sand-50);">No unobstructed photo</div>`}
+              ${img ? `<img src="${img.w480}" alt="${p.title}" loading="lazy" decoding="async">` : `<div style="padding:1rem;background:var(--green-950);color:var(--sand-50);">No unobstructed photo</div>`}
               <h3 style="margin:0;font-size:1.05rem;">${p.title}</h3>
               <div><strong>Locality:</strong> ${p.locationRaw}</div>
               <div><strong>Price:</strong> ${p.priceDisplay}</div>

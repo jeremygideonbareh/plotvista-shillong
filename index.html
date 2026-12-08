@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/mobile.css">
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
   <script src="vendor/gsap/CustomEase.min.js" defer></script>
@@ -70,8 +71,8 @@
     <section class="hero-section padding-global">
       <div class="hero-section__bg" data-parallax-y="55">
         <img src="assets/editorial/hero-khasi-hills-1440.webp" srcset="assets/editorial/hero-khasi-hills-768.webp 768w, assets/editorial/hero-khasi-hills-1440.webp 1440w" sizes="100vw" alt="Illustrative 2D artwork of misty Khasi Hills pine ridges near Shillong" width="1440" height="900" fetchpriority="high" decoding="async">
-        <video id="pv-hero-video" data-ambient-video autoplay muted loop playsinline preload="metadata" poster="assets/editorial/hero-khasi-hills-1440.webp" aria-hidden="true">
-          <source src="assets/editorial/hero-khasi-ambient.mp4" type="video/mp4">
+        <video id="pv-hero-video" data-ambient-video muted loop playsinline preload="none" aria-hidden="true">
+          <source data-src="assets/editorial/hero-khasi-ambient.mp4" type="video/mp4">
         </video>
       </div>
       <div class="hero-section__scrim" aria-hidden="true"></div>

@@ -85,6 +85,7 @@ window.PV_MOTION = (() => {
     lenis = new Lenis({
       lerp: 0.1,
       smoothWheel: true,
+      syncTouch: false,
       wheelMultiplier: 1
     });
     if (window.ScrollTrigger) {
@@ -145,6 +146,20 @@ window.PV_MOTION = (() => {
       if (onComplete) onComplete();
       return;
     }
+
+    // CSS failsafe (css/mobile.css) lifts the loader at 2.8s if scripts are slow.
+    // Arrived in time: cancel it and run the full sequence. Arrived late: the page
+    // is already showing, so close quietly instead of replaying the hero intro.
+    const failsafe = loader.getAnimations ? loader.getAnimations().find((a) => a.animationName === 'pvLoaderFailsafe') : null;
+    if (failsafe && failsafe.currentTime !== null && failsafe.currentTime >= 2700) {
+      sessionStorage.setItem('pv_loaded', '1');
+      loader.style.pointerEvents = 'none';
+      document.documentElement.classList.add('pv-skip-loader');
+      loader.classList.add('is-hidden');
+      if (onComplete) onComplete();
+      return;
+    }
+    if (failsafe) failsafe.cancel();
 
     let finished = false;
     let tl = null;
@@ -282,13 +297,12 @@ window.PV_MOTION = (() => {
 
   function playHeroAndStats() {
     if (window.PV_STORE.isMotionOff() || !window.gsap) return;
-    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
     const heroH1 = document.querySelector('.hero-section h1');
     if (heroH1) {
       gsap.fromTo(heroH1, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.85, ease: 'navEase', clearProps: 'transform' });
     }
     document.querySelectorAll('.hero-section [data-stagger-text]').forEach((el) => {
-      if (window.SplitText && !isCoarse) {
+      if (window.SplitText) {
         try {
           const split = SplitText.create(el, { type: 'words' });
           gsap.fromTo(split.words,
@@ -334,7 +348,7 @@ window.PV_MOTION = (() => {
     // Non-hero SplitText reveals
     document.querySelectorAll('[data-stagger-text]').forEach((el) => {
       if (el.closest('.hero-section')) return;
-      if (window.SplitText && !isCoarse) {
+      if (window.SplitText) {
         try {
           const split = SplitText.create(el, { type: 'words' });
           gsap.fromTo(split.words,
@@ -387,10 +401,12 @@ window.PV_MOTION = (() => {
       });
     });
 
-    // Parallax only on desktop fine pointer (avoids mobile 4x-CPU touch scrub hitches)
-    if (!isCoarse) {
+    // Parallax on every device. On touch the distance is trimmed a little so the
+    // layer never outruns native momentum scrolling; transforms only, no repaint.
+    {
       document.querySelectorAll('[data-parallax-y]').forEach((el) => {
-        const dist = parseFloat(el.dataset.parallaxY || '40');
+        const dist = parseFloat(el.dataset.parallaxY || '40') * (isCoarse ? 0.75 : 1);
+        el.style.willChange = 'transform';
         const inHero = Boolean(el.closest('.hero-section'));
         if (inHero) {
           gsap.fromTo(el, { y: 0 }, {
@@ -461,10 +477,11 @@ window.PV_MOTION = (() => {
       });
       tween.totalTime(240);
       if (window.ScrollTrigger) {
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: wrap,
           start: '0% 100%',
           end: '100% 0%',
+          onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
           onUpdate: (self) => {
             const nextDir = self.direction === 1 ? 1 : -1;
             const boost = Math.min(2.2, 1 + Math.abs(self.getVelocity()) / 1200);
@@ -474,6 +491,7 @@ window.PV_MOTION = (() => {
             }
           }
         });
+        if (!st.isActive) tween.pause();
       }
     });
   }
@@ -612,12 +630,16 @@ window.PV_MOTION = (() => {
     document.documentElement.classList.toggle('motion-off', off);
     document.querySelectorAll('video[data-ambient-video]').forEach((v) => {
       if (off || isCoarse) {
+        // Phones and motion-off never download the clip: the still image sits beneath it.
         v.pause();
-        if (isCoarse) {
-          v.querySelectorAll('source').forEach((s) => s.remove());
-          v.load();
-        }
+        v.removeAttribute('src');
+        v.querySelectorAll('source').forEach((s) => s.remove());
       } else {
+        v.querySelectorAll('source[data-src]').forEach((s) => {
+          s.src = s.dataset.src;
+          s.removeAttribute('data-src');
+        });
+        v.load();
         v.play().catch(() => {});
         if ('IntersectionObserver' in window) {
           const io = new IntersectionObserver((entries) => {

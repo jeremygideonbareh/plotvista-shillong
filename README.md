@@ -84,6 +84,15 @@ All business facts, listings, and engagement metrics were collected directly fro
 
 ---
 
+### Mobile Pass (8 Dec 2026)
+Audited at 360x740, 390x844, 430x932 and 820x1180 with touch emulation; desktop look unchanged at 1440x900. Rules live in `css/mobile.css` (loaded last on every page).
+- Section text no longer touches the screen edge on phones and tablets (`padding` shorthand on home/process sections was wiping `.padding-global` side padding).
+- 44px tap targets on touch (nav brand, saved pill, menu links, footer links, selects, visit checklist); safe-area insets for the notch and home bar; gallery height uses `svh`.
+- Hero video is never downloaded on phones (saves 187 KB); offscreen marquees and the corridor carousel autoplay pause.
+- Loader lifts itself after 2.8s in CSS if scripts are slow (was about 25s on a 50 KB/s connection).
+- Parallax and word reveals now also run on phones (max motion), measured smooth on a 4x CPU-throttled 390x844 phone with real touch swipes.
+- Inline favicon on every page (removes a console 404).
+
 ## 6. Independent Critic Review History
 
 Each round audited the **live deployed site** across Playwright desktop (`1440×900`), mobile (`390×844`), video captures, CSSOM, and source code (strict scoring, pass mark `>= 8.0 / 10`, never rounded up):

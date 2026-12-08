@@ -1,0 +1,160 @@
+/* Mobile & touch pass — loaded last on every page.
+ * Desktop (fine pointer, >= 992px) keeps its look: every rule here is scoped to
+ * touch, small viewports, or safe-area insets (which are 0 on desktop). */
+
+/* ─── Safe-area insets (viewport-fit=cover is set on every page) ─── */
+.nav {
+  padding-left: max(var(--pad-global), env(safe-area-inset-left));
+  padding-right: max(var(--pad-global), env(safe-area-inset-right));
+}
+
+.nav__island {
+  right: max(var(--pad-global), env(safe-area-inset-right));
+}
+
+.padding-global {
+  padding-left: max(var(--pad-global), env(safe-area-inset-left));
+  padding-right: max(var(--pad-global), env(safe-area-inset-right));
+}
+
+.pv-notice-banner {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.pv-shortlist-bar {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.pv-drawer {
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+
+.nav-base {
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+
+.site-footer {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+/* ─── Loader failsafe without JavaScript ───
+ * On a slow phone connection the deferred scripts can take many seconds.
+ * The loader lifts itself after 2.8s (same as the JS failsafe) so the page is never held hostage;
+ * motion.js still runs the full branded sequence when JS arrives in time. */
+.page-loader {
+  animation: pvLoaderFailsafe 0.65s cubic-bezier(0.65, 0.05, 0, 1) 2.8s forwards;
+}
+
+@keyframes pvLoaderFailsafe {
+  to {
+    transform: translate3d(0, -100%, 0);
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ─── Phones & tablets ─── */
+@media screen and (max-width: 991px) {
+  /* Gallery: use the small viewport so the iOS address bar never crops it */
+  .img-slider__list {
+    height: clamp(320px, 56svh, 580px);
+  }
+
+  /* Comfortable measure on single-column tablet layouts */
+  .process-preview__head .text-body-18,
+  .preview-item .text-body-18,
+  .intro-grid .text-body-18,
+  .contrast-section__sub .text-body-18,
+  .subpage-hero .text-body-18 {
+    max-width: 40rem;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .nav__brand-sub {
+    font-size: 0.6875rem;
+  }
+
+  /* Property header: label and price share one left edge on phones */
+  .property-hero-bar > div:last-child {
+    text-align: left !important;
+  }
+}
+
+/* ─── Touch: 44px tap targets without changing the visual rhythm ─── */
+@media (pointer: coarse) {
+  .nav__brand {
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .nav__shortlist-pill {
+    min-width: 2.75rem;
+    justify-content: center;
+  }
+
+  .nav-link,
+  .nav-base__meta a,
+  .nav-base__bottom a,
+  .nav-base__bottom button {
+    min-height: 2.75rem;
+  }
+
+  .nav-base__meta a,
+  .nav-base__bottom a,
+  .nav-base__bottom button {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .footer-links {
+    gap: 0;
+  }
+
+  .footer-link,
+  .footer-end a,
+  .footer-legal-notes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .property-card__title a,
+  .ranking-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  select,
+  .pv-input,
+  .pv-select,
+  .desk-inline-input,
+  #pv-visit-prop-filter {
+    min-height: 2.75rem;
+  }
+
+  .visit-prop-item {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .visit-prop-item input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  #book-visit a[href^="tel:"],
+  #book-visit a[href*="instagram.com"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* Shadows are painted once instead of re-rastered every frame of the island morph */
+  .nav__island {
+    transition: background-color var(--dur-color) var(--ease-nav), transform 0.45s var(--ease-nav);
+  }
+}

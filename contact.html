@@ -9,12 +9,14 @@
   <script>try{if(sessionStorage.getItem('pv_loaded')==='1')document.documentElement.classList.add('pv-skip-loader');if(localStorage.getItem('pv_motion_off')==='1')document.documentElement.classList.add('motion-off','pv-skip-loader');}catch(e){}</script>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-2.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/font-3.woff2" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2338352c'/%3E%3Cpath d='M7 22L11 9l14 2-2 12z' fill='none' stroke='%23ffca4f' stroke-width='2.2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/lenis/lenis.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/mobile.css">
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
   <script src="vendor/gsap/CustomEase.min.js" defer></script>
@@ -33,7 +35,7 @@
     <section class="subpage-hero padding-global">
       <div class="container-large">
         <div class="intro-media" style="aspect-ratio:21/7;margin-bottom:0.5rem;">
-          <img src="assets/editorial/hero-khasi-hills-1440.webp" alt="Illustrative 2D Khasi Hills pine ridge panorama" width="1440" height="900">
+          <img src="assets/editorial/hero-khasi-hills-1440.webp" srcset="assets/editorial/hero-khasi-hills-768.webp 768w, assets/editorial/hero-khasi-hills-1440.webp 1440w" sizes="(max-width: 1279px) 100vw, 1280px" alt="Illustrative 2D Khasi Hills pine ridge panorama" width="1440" height="900" fetchpriority="high" decoding="async">
         </div>
         <p class="intro-media__caption" style="margin-bottom:1.5rem;">Illustrative 2D Khasi Hills artwork — actual site photos appear inside each listing.</p>
         <h1 class="heading-hero-wordmark" data-fit-width data-fit-factor="0.97">Get in touch</h1>
